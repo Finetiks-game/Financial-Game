@@ -218,7 +218,7 @@
                             Uji Ketahanan Finansial & Arus Kasmu!
                         </h2>
                         <p id="intro-desc" class="text-zinc-200 text-xs leading-relaxed">
-                            Atur arus kas bulanan, dana darurat, analisis kartu situasi secara kritis tanpa bocoran label, dan jaga keseimbangan antara kebijaksanaan dan level kebahagiaan.
+                            Atur arus kas bulanan, dana darurat, analisis kartu situasi secara kritis tanpa bocoran label, dan jaga keseimbangan antara kebijaksanaan dan level kebahagiaan
                         </p>
                     </div>
 
@@ -237,13 +237,13 @@
                         <div class="flex items-start gap-2">
                             <span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white font-black text-[10px] shrink-0 mt-0.5">WIN</span>
                             <p id="intro-win-desc" class="text-zinc-800 leading-snug">
-                                Capai <strong>100% Target Dana Darurat</strong> di Bulan ke-10, Utang Paylater <strong>Rp 0</strong>, serta 3 indikator keseimbangan masing-masing <strong>&ge; 40%</strong>.
+                                Capai <strong>100% Target Dana Darurat</strong> di Bulan ke-10, Hutang <strong>Rp 0</strong>, serta 3 indikator keseimbangan masing-masing <strong>&ge; 40%</strong>.
                             </p>
                         </div>
                         <div class="flex items-start gap-2 border-t border-amber-200/80 pt-2">
                             <span class="px-1.5 py-0.5 rounded bg-rose-700 text-white font-black text-[10px] shrink-0 mt-0.5">LOSE</span>
                             <p id="intro-lose-desc" class="text-zinc-800 leading-snug">
-                                Kalah seketika jika <strong>Utang Paylater &gt; 2x Gaji</strong>, atau salah satu dari 3 indikator (<strong>Ketenangan, Kebahagiaan, Kebijaksanaan</strong>) menyentuh <strong>0%</strong>!
+                                Kalah seketika jika <strong>Hutang &gt; 2x Gaji</strong>, atau salah satu dari 3 indikator (<strong>Ketenangan, Kebahagiaan, Kebijaksanaan</strong>) menyentuh <strong>0%</strong>!
                             </p>
                         </div>
                     </div>
@@ -349,7 +349,7 @@
                         </div>
                     </div>
 
-                    <!-- Grid 3 Kantong Dompet: Pos Hiburan, Aset Volatil, Utang Paylater -->
+                    <!-- Grid 3 Kantong Dompet: Pos Hiburan, Aset Volatil, Hutang -->
                     <div class="grid grid-cols-3 gap-2">
                         <!-- Pos Hiburan -->
                         <div id="card-life-box" class="relative tactile-card rounded-xl p-2.5 bg-sky-50/60">
@@ -371,10 +371,10 @@
                             <span id="lbl-card-risk-sub" class="text-[9px] text-zinc-500 block mt-0.5 leading-tight">Jual paksa -25%</span>
                         </div>
 
-                        <!-- Utang Paylater -->
+                        <!-- Hutang -->
                         <div id="card-debt" class="relative tactile-card rounded-xl p-2.5 bg-rose-50/60">
                             <div class="flex items-center justify-between mb-1">
-                                <span id="lbl-card-debt" class="text-[9px] font-black text-rose-950 uppercase">Paylater</span>
+                                <span id="lbl-card-debt" class="text-[9px] font-black text-rose-950 uppercase">Hutang</span>
                                 <span class="font-mono-num text-[8px] font-extrabold text-rose-700 bg-rose-200/80 px-1 rounded">+15%</span>
                             </div>
                             <div id="ui-debt-bal" class="font-mono-num text-xs font-extrabold text-rose-700 truncate">Rp 0</div>
@@ -400,13 +400,13 @@
                             </div>
                         </div>
 
-                        <!-- Peringatan Utang Paylater (Muncul jika ada utang) -->
+                        <!-- Peringatan Hutang (Muncul jika ada hutang) -->
                         <div id="debt-alert-box" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs space-y-2">
                             <p id="txt-debt-warning" class="text-rose-900 leading-snug">
-                                Utang Paylater berbunga <strong>15%/bulan</strong>! Lunasi segera pakai Sisa Gaji.
+                                Hutang berbunga <strong>15%/bulan</strong>! Lunasi segera pakai Sisa Gaji.
                             </p>
                             <button id="btn-pay-debt" onclick="payDebtWithCash()" class="tactile-btn w-full py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs">
-                                Lunasi Utang Sekarang
+                                Lunasi Hutang Sekarang
                             </button>
                         </div>
 
@@ -417,11 +417,11 @@
                                 <div class="flex justify-between items-center text-xs mb-0.5">
                                     <span id="lbl-slider-ef" class="font-extrabold text-emerald-950">1. Dana Darurat Likuid</span>
                                     <div class="flex items-center gap-1.5">
-                                        <span id="pct-alloc-ef" class="font-mono-num px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-950 text-[10px] font-black">30%</span>
+                                        <span id="pct-alloc-ef" class="font-mono-num px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-950 text-[10px] font-black">0%</span>
                                         <span id="label-alloc-ef" class="font-mono-num font-extrabold text-emerald-800">Rp 0</span>
                                     </div>
                                 </div>
-                                <input type="range" id="slider-ef" min="0" max="100" step="5" value="30" oninput="onSliderInput('ef')" class="w-full">
+                                <input type="range" id="slider-ef" min="0" max="100" step="5" value="0" oninput="onSliderInput('ef')" class="w-full">
                             </div>
 
                             <!-- 2. Pos Hiburan (Sinking Fund) -->
@@ -429,11 +429,11 @@
                                 <div class="flex justify-between items-center text-xs mb-0.5">
                                     <span id="lbl-slider-life" class="font-extrabold text-sky-950">2. Pos Hiburan (Sinking Fund)</span>
                                     <div class="flex items-center gap-1.5">
-                                        <span id="pct-alloc-life" class="font-mono-num px-1.5 py-0.5 rounded bg-sky-200/80 text-sky-950 text-[10px] font-black">20%</span>
+                                        <span id="pct-alloc-life" class="font-mono-num px-1.5 py-0.5 rounded bg-sky-200/80 text-sky-950 text-[10px] font-black">0%</span>
                                         <span id="label-alloc-life" class="font-mono-num font-extrabold text-sky-800">Rp 0</span>
                                     </div>
                                 </div>
-                                <input type="range" id="slider-life" min="0" max="100" step="5" value="20" oninput="onSliderInput('life')" class="w-full">
+                                <input type="range" id="slider-life" min="0" max="100" step="5" value="0" oninput="onSliderInput('life')" class="w-full">
                             </div>
 
                             <!-- 3. Investasi Volatil -->
@@ -441,11 +441,11 @@
                                 <div class="flex justify-between items-center text-xs mb-0.5">
                                     <span id="lbl-slider-risk" class="font-extrabold text-amber-950">3. Investasi Volatil (Saham/Kripto)</span>
                                     <div class="flex items-center gap-1.5">
-                                        <span id="pct-alloc-risk" class="font-mono-num px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] font-black">20%</span>
+                                        <span id="pct-alloc-risk" class="font-mono-num px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] font-black">0%</span>
                                         <span id="label-alloc-risk" class="font-mono-num font-extrabold text-amber-800">Rp 0</span>
                                     </div>
                                 </div>
-                                <input type="range" id="slider-risk" min="0" max="100" step="5" value="20" oninput="onSliderInput('risk')" class="w-full">
+                                <input type="range" id="slider-risk" min="0" max="100" step="5" value="0" oninput="onSliderInput('risk')" class="w-full">
                             </div>
 
                             <!-- 4. Biaya Belum Terbudget (Sisa Kas Tunai Bebas) -->
@@ -456,7 +456,7 @@
                                         <span id="lbl-rem-cash-sub" class="text-[10px] text-zinc-500">Sisa alokasi yang belum ditempatkan</span>
                                     </div>
                                     <div class="flex items-center gap-1.5 shrink-0">
-                                        <span id="pct-alloc-rem" class="font-mono-num px-1.5 py-0.5 rounded bg-zinc-300 text-zinc-900 text-[10px] font-black">30%</span>
+                                        <span id="pct-alloc-rem" class="font-mono-num px-1.5 py-0.5 rounded bg-zinc-300 text-zinc-900 text-[10px] font-black">100%</span>
                                         <span id="label-alloc-rem" class="font-mono-num font-extrabold text-zinc-900">Rp 0</span>
                                     </div>
                                 </div>
@@ -531,7 +531,7 @@
                             <h3 id="rep-sec1-title" class="font-display font-extrabold text-sm text-zinc-900">Ringkasan Skor & Kondisi Akhir</h3>
                         </div>
 
-                        <!-- Progress Dana Darurat & Utang -->
+                        <!-- Progress Dana Darurat & Hutang -->
                         <div class="grid grid-cols-2 gap-2">
                             <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300">
                                 <span id="end-lbl-ef" class="text-[10px] font-bold text-emerald-900 block">Dana Darurat Likuid</span>
@@ -539,9 +539,19 @@
                                 <span id="end-stat-ef-pct" class="font-mono-num text-[10px] font-extrabold text-emerald-700">100% Target</span>
                             </div>
                             <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300">
-                                <span id="end-lbl-debt" class="text-[10px] font-bold text-rose-900 block">Sisa Utang Paylater</span>
+                                <span id="end-lbl-debt" class="text-[10px] font-bold text-rose-900 block">Sisa Hutang</span>
                                 <span id="end-stat-debt" class="font-mono-num text-sm font-extrabold text-rose-950 block mt-0.5">Rp 0</span>
-                                <span id="end-stat-debt-note" class="text-[10px] font-bold text-emerald-700">Bebas Utang</span>
+                                <span id="end-stat-debt-note" class="text-[10px] font-bold text-emerald-700">Bebas Hutang</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-300">
+                                <span id="end-lbl-life" class="text-[10px] font-bold text-sky-900 block">Budget Hobi & Hiburan</span>
+                                <span id="end-stat-life" class="font-mono-num text-sm font-extrabold text-sky-950 block mt-0.5">Rp 0</span>
+                                <span id="end-stat-life-note" class="text-[10px] font-bold text-sky-700">Sisa Sinking Fund</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300">
+                                <span id="end-lbl-risk" class="text-[10px] font-bold text-amber-900 block">Hasil Investasi Volatil</span>
+                                <span id="end-stat-risk" class="font-mono-num text-sm font-extrabold text-amber-950 block mt-0.5">Rp 0</span>
+                                <span id="end-stat-risk-note" class="font-mono-num text-[10px] font-bold text-amber-700">Imbal hasil: Rp 0</span>
                             </div>
                         </div>
 
@@ -622,7 +632,7 @@
 
         <!-- Footer Kredit Ringkas -->
         <footer class="px-4 py-2.5 border-t border-zinc-300/80 text-center text-[10px] font-semibold text-zinc-500">
-            <span id="footer-note">Simulasi Literasi Keuangan • Formula 3x–12x Pengeluaran Wajib</span>
+            <span id="footer-note">Simulasi Literasi Keuangan • Formula 3x–6x Pengeluaran Wajib</span>
         </footer>
     </div>
 
@@ -723,11 +733,11 @@
                 introHeading: "Uji Ketahanan Finansial & Arus Kasmu!",
                 introDesc: "Atur arus kas bulanan, dana darurat, analisis kartu situasi secara kritis tanpa bocoran label, dan jaga keseimbangan antara kebijaksanaan dan level kebahagiaan",
                 introChooseLbl: "Pilih Skenario Kehidupan:",
-                introWinDesc: "Capai <strong>100% Target Dana Darurat</strong> di Bulan ke-10, Utang Paylater <strong>Rp 0</strong>, serta 3 indikator keseimbangan masing-masing <strong>&ge; 40%</strong>.",
-                introLoseDesc: "Kalah seketika jika <strong>Utang Paylater &gt; 2x Gaji</strong>, atau salah satu dari 3 indikator (<strong>Ketenangan, Kebahagiaan, Kebijaksanaan</strong>) menyentuh <strong>0%</strong>!",
+                introWinDesc: "Capai <strong>100% Target Dana Darurat</strong> di Bulan ke-10, Hutang <strong>Rp 0</strong>, serta 3 indikator keseimbangan masing-masing <strong>&ge; 40%</strong>.",
+                introLoseDesc: "Kalah seketika jika <strong>Hutang &gt; 2x Gaji</strong>, atau salah satu dari 3 indikator (<strong>Ketenangan, Kebahagiaan, Kebijaksanaan</strong>) menyentuh <strong>0%</strong>!",
                 salaryLbl: "Gaji Bersih",
                 expenseLbl: "Pengeluaran Wajib",
-                startEfLbl: "Modal Awal Darurat",
+                startEfLbl: "Modal Awal (1x Gaji)",
                 winTargetLbl: "Target 10 Bln",
                 playProfileBtn: "Mainkan Skenario Ini",
                 monthLbl: "BLN",
@@ -743,13 +753,13 @@
                 cardLifeSub: "Dana konser/hobi",
                 cardRisk: "Volatil",
                 cardRiskSub: "Jual paksa -25%",
-                cardDebt: "Paylater",
+                cardDebt: "Hutang",
                 debtLimitLbl: "Max",
                 cfIncome: "Gaji Masuk Bulan Ini:",
                 cfExpense: "− Kebutuhan Pokok Wajib:",
                 cfPool: "Sisa Gaji Siap Alokasi:",
-                debtWarn: "Utang Paylater berbunga <strong>15%/bulan</strong>! Lunasi segera pakai Sisa Gaji.",
-                payDebtBtn: "Lunasi Utang Sekarang",
+                debtWarn: "Hutang berbunga <strong>15%/bulan</strong>! Lunasi segera pakai Sisa Gaji.",
+                payDebtBtn: "Lunasi Hutang Sekarang",
                 sliderEf: "1. Dana Darurat Likuid",
                 sliderLife: "2. Pos Hiburan (Sinking Fund)",
                 sliderRisk: "3. Investasi Volatil (Saham/Kripto)",
@@ -763,7 +773,7 @@
                 fbNextBtn: "Lanjut ke Bulan Berikutnya",
                 rulesModalTitle: "Prinsip Ketahanan Finansial",
                 rulesCloseBtn: "Mengerti, Lanjutkan!",
-                footerNote: "Simulasi Literasi Keuangan • Formula 3x–12x Pengeluaran Wajib",
+                footerNote: "Simulasi Literasi Keuangan • Formula 3x–6x Pengeluaran Wajib",
                 repSec1: "Ringkasan Skor & Kondisi Akhir",
                 repSec2: "Evaluasi Kepatuhan Prinsip Keuangan",
                 repSec3: "Rekomendasi Aksi & Log Keputusan",
@@ -774,7 +784,9 @@
                 endSumImpLbl: "Apa yang Perlu Di-improve",
                 endGradeLbl: "GRADE",
                 endEfLbl: "Dana Darurat Likuid",
-                endDebtLbl: "Sisa Utang Paylater",
+                endDebtLbl: "Sisa Hutang",
+                endLifeLbl: "Budget Hobi & Hiburan",
+                endRiskLbl: "Hasil Investasi Volatil",
                 endMentalLbl: "Ketenangan",
                 endHappyLbl: "Kebahagiaan",
                 endWisdomLbl: "Kebijaksanaan",
@@ -783,20 +795,20 @@
                 profiles: {
                     single: { name: "Lajang / Pekerja Awal", level: "Level Pemula • Target 3x" },
                     married: { name: "Menikah Tanpa Anak", level: "Level Menengah • Target 6x" },
-                    family: { name: "Keluarga + 2 Anak", level: "Level Ahli • Target 12x" }
+                    family: { name: "Keluarga + 2 Anak", level: "Level Ahli • Target 6x" }
                 },
                 rulesHtml: `
                     <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1">
-                        <div class="font-extrabold text-emerald-950">1. Formula Target 3x – 12x Pengeluaran Wajib</div>
-                        <p>Lajang butuh minimal <strong>3x</strong> pengeluaran pokok bulanan, Menikah <strong>6x</strong>, dan Keluarga dengan 2 anak butuh <strong>12x</strong>.</p>
+                        <div class="font-extrabold text-emerald-950">1. Formula Modal Awal 1x Gaji & Target 3x–6x</div>
+                        <p>Semua profil dimulai dengan modal awal <strong>1 bulan gaji</strong>. Lajang butuh target minimal <strong>3x</strong> pengeluaran pokok bulanan, sedangkan Menikah & Keluarga dengan 2 anak butuh <strong>6x</strong> pengeluaran pokok.</p>
                     </div>
                     <div class="p-3 rounded-xl bg-sky-50 border border-sky-300 space-y-1">
                         <div class="font-extrabold text-sky-950">2. Pisahkan Dana Darurat vs Pos Hiburan</div>
                         <p>Dana Darurat hanya untuk kondisi mendesak (medis, alat kerja utama, kerusakan rumah). Gunakan <strong>Pos Hiburan (Sinking Fund)</strong> untuk konser, gadget, dan liburan agar Kebahagiaan tetap terjaga tanpa merusak Kebijaksanaan.</p>
                     </div>
                     <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
-                        <div class="font-extrabold text-amber-950">3. Likuiditas & Jebakan Utang</div>
-                        <p>Aset volatil (saham/kripto) kena penalti cut-loss <strong>-25%</strong> jika dijual paksa saat darurat, sedangkan Paylater berbunga majemuk <strong>15%/bulan</strong>.</p>
+                        <div class="font-extrabold text-amber-950">3. Likuiditas & Jebakan Hutang</div>
+                        <p>Aset volatil (saham/kripto) kena penalti cut-loss <strong>-25%</strong> jika dijual paksa saat darurat, sedangkan Hutang berbunga majemuk <strong>15%/bulan</strong>.</p>
                     </div>
                 `
             },
@@ -808,11 +820,11 @@
                 introHeading: "Test Your Financial Resilience & Cashflow!",
                 introDesc: "Manage monthly cashflow, emergency funds, critically analyze unlabeled situation cards, and balance financial wisdom with happiness levels.",
                 introChooseLbl: "Choose Life Scenario:",
-                introWinDesc: "Reach <strong>100% Emergency Fund Target</strong> by Month 10, <strong>Rp 0</strong> Paylater debt, and keep all 3 balance meters <strong>&ge; 40%</strong>.",
-                introLoseDesc: "Instant Game Over if <strong>Paylater Debt &gt; 2x Salary</strong>, or any of the 3 meters (<strong>Peace, Happiness, Wisdom</strong>) hits <strong>0%</strong>!",
+                introWinDesc: "Reach <strong>100% Emergency Fund Target</strong> by Month 10, <strong>Rp 0</strong> Debt, and keep all 3 balance meters <strong>&ge; 40%</strong>.",
+                introLoseDesc: "Instant Game Over if <strong>Debt &gt; 2x Salary</strong>, or any of the 3 meters (<strong>Peace, Happiness, Wisdom</strong>) hits <strong>0%</strong>!",
                 salaryLbl: "Net Salary",
                 expenseLbl: "Mandatory Needs",
-                startEfLbl: "Starting Reserve",
+                startEfLbl: "Starting Reserve (1x Salary)",
                 winTargetLbl: "10-Mo Target",
                 playProfileBtn: "Play This Scenario",
                 monthLbl: "MO",
@@ -828,12 +840,12 @@
                 cardLifeSub: "Concerts & hobbies",
                 cardRisk: "Volatile",
                 cardRiskSub: "Forced sale -25%",
-                cardDebt: "Paylater",
+                cardDebt: "Debt",
                 debtLimitLbl: "Max",
                 cfIncome: "Monthly Net Salary:",
                 cfExpense: "− Mandatory Living Costs:",
                 cfPool: "Disposable Cash to Allocate:",
-                debtWarn: "Paylater debt compounds at <strong>15%/month</strong>! Clear it with Disposable Cash.",
+                debtWarn: "Debt compounds at <strong>15%/month</strong>! Clear it with Disposable Cash.",
                 payDebtBtn: "Pay Off Debt Now",
                 sliderEf: "1. Liquid Emergency Fund",
                 sliderLife: "2. Lifestyle Sinking Fund",
@@ -848,7 +860,7 @@
                 fbNextBtn: "Continue to Next Month",
                 rulesModalTitle: "Financial Resilience Principles",
                 rulesCloseBtn: "Got It, Let's Play!",
-                footerNote: "Financial Literacy Simulation • 3x–12x Mandatory Expense Formula",
+                footerNote: "Financial Literacy Simulation • 3x–6x Mandatory Expense Formula",
                 repSec1: "Score Summary & Final Standing",
                 repSec2: "Financial Principle Compliance Audit",
                 repSec3: "Actionable Recommendations & Decision Log",
@@ -859,7 +871,9 @@
                 endSumImpLbl: "What Needs Improvement",
                 endGradeLbl: "GRADE",
                 endEfLbl: "Liquid Emergency Fund",
-                endDebtLbl: "Remaining Paylater Debt",
+                endDebtLbl: "Remaining Debt",
+                endLifeLbl: "Hobby & Lifestyle Fund",
+                endRiskLbl: "Volatile Investment Value",
                 endMentalLbl: "Peace",
                 endHappyLbl: "Happiness",
                 endWisdomLbl: "Wisdom",
@@ -868,12 +882,12 @@
                 profiles: {
                     single: { name: "Single / Early Career", level: "Starter • 3x Target" },
                     married: { name: "Married (No Kids)", level: "Intermediate • 6x Target" },
-                    family: { name: "Family + 2 Kids", level: "Expert • 12x Target" }
+                    family: { name: "Family + 2 Kids", level: "Expert • 6x Target" }
                 },
                 rulesHtml: `
                     <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1">
-                        <div class="font-extrabold text-emerald-950">1. The 3x – 12x Mandatory Expense Rule</div>
-                        <p>Singles need at least <strong>3x</strong> monthly essential expenses, Married couples <strong>6x</strong>, and Families with 2 kids <strong>12x</strong>.</p>
+                        <div class="font-extrabold text-emerald-950">1. Starting 1x Salary & 3x–6x Target Rule</div>
+                        <p>Every profile starts with <strong>1 month's salary</strong> in reserve. Singles target <strong>3x</strong> monthly essential expenses, while Married couples & Families with 2 kids target <strong>6x</strong>.</p>
                     </div>
                     <div class="p-3 rounded-xl bg-sky-50 border border-sky-300 space-y-1">
                         <div class="font-extrabold text-sky-950">2. Separate Emergency Funds vs Lifestyle Funds</div>
@@ -881,7 +895,7 @@
                     </div>
                     <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
                         <div class="font-extrabold text-amber-950">3. Liquidity & High-Interest Debt Traps</div>
-                        <p>Volatile assets (stocks/crypto) suffer a <strong>-25%</strong> forced-sale cut-loss in emergencies, while Paylater debt compounds at <strong>15%/month</strong>.</p>
+                        <p>Volatile assets (stocks/crypto) suffer a <strong>-25%</strong> forced-sale cut-loss in emergencies, while Debt compounds at <strong>15%/month</strong>.</p>
                     </div>
                 `
             }
@@ -899,7 +913,6 @@
                     </filter>
                 </defs>
             `;
-            // Pedestal miniatur kayu ek & sage green dengan clean negative space
             const woodPedestal = `
                 <g filter="url(#${uid})">
                     <ellipse cx="32" cy="49" rx="22" ry="9" fill="#b89468" stroke="#44403c" stroke-width="0.9"/>
@@ -909,7 +922,6 @@
             `;
 
             const artMap = {
-                // PROFIL 1: Lajang / Pekerja Awal (Karakter orang seorang diri membawa tas kerja & kopi)
                 single: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -924,7 +936,6 @@
                         <rect x="39.2" y="28.4" width="4.2" height="1.2" rx="0.5" fill="#c87d55"/>
                     </g>
                 `,
-                // PROFIL 2: Menikah Tanpa Anak (Sepasang suami istri berdiri berdampingan)
                 married: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -942,7 +953,6 @@
                         <circle cx="47.8" cy="41.2" r="2.3" fill="#7d9b76"/>
                     </g>
                 `,
-                // PROFIL 3: Keluarga + 2 Anak
                 family: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -958,7 +968,6 @@
                         <circle cx="36" cy="31" r="2.9" fill="#f1cbb0" stroke="#3f3a34" stroke-width="0.75"/>
                     </g>
                 `,
-                // KARTU SITUASI 1: IGD Medis
                 igd_medis: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -969,7 +978,6 @@
                         <rect x="28" y="26.2" width="8" height="3.6" rx="0.8" fill="#d47a63"/>
                     </g>
                 `,
-                // KARTU SITUASI 2: Sakit Gigi
                 sakit_gigi: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -979,7 +987,6 @@
                         <circle cx="42" cy="23.2" r="0.8" fill="#faf7f2"/>
                     </g>
                 `,
-                // KARTU SITUASI 3: Laptop Kerja Rusak
                 alat_kerja: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -989,7 +996,6 @@
                         <polyline points="24,22 26.5,26 24.5,29 27,32" fill="none" stroke="#faf7f2" stroke-width="1.2" stroke-linecap="round"/>
                     </g>
                 `,
-                // KARTU SITUASI 4: Kendaraan Harian Turun Mesin
                 kendaraan_kerja: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1004,7 +1010,6 @@
                         <circle cx="14.5" cy="32" r="1.7" fill="#f5f5f4" stroke="#78716c" stroke-width="0.6"/>
                     </g>
                 `,
-                // KARTU SITUASI 5: Atap Rumah Bocor
                 atap_bocor: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1015,7 +1020,6 @@
                         <line x1="35" y1="20" x2="34" y2="23" stroke="#3b82f6" stroke-width="1.3" stroke-linecap="round"/>
                     </g>
                 `,
-                // KARTU SITUASI 6: Pipa Air Utama Pecah (Tanpa nested filter agar rendering 100% stabil)
                 pipa_meledak: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1028,7 +1032,6 @@
                         <circle cx="48" cy="34" r="1.3" fill="#2563eb"/>
                     </g>
                 `,
-                // KARTU SITUASI 7: Tiket Konser VIP
                 tiket_konser: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1043,7 +1046,6 @@
                         </g>
                     </g>
                 `,
-                // KARTU SITUASI 8: Promo Gadget
                 promo_gadget: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1053,7 +1055,6 @@
                         <text x="40" y="25" text-anchor="middle" fill="#faf7f2" font-size="6.5" font-weight="bold">%</text>
                     </g>
                 `,
-                // KARTU SITUASI 9: Staycation & Liburan
                 staycation: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1065,7 +1066,6 @@
                         <path d="M41,28 Q36,26 35,29 M41,28 Q46,26 47,29 M41,28 Q38,23 41,22 M41,28 Q44,23 45,25" fill="none" stroke="#6d8f75" stroke-width="1.8" stroke-linecap="round"/>
                     </g>
                 `,
-                // KARTU SITUASI 10: Kondangan Sahabat
                 kondangan_sahabat: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1077,7 +1077,6 @@
                         <circle cx="32" cy="28.5" r="2.2" fill="#d47a63"/>
                     </g>
                 `,
-                // KARTU SITUASI 11: Kursus Hobi / Gym
                 kursus_hobi: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1088,7 +1087,6 @@
                         <circle cx="38" cy="37" r="5.5" fill="#57534e" stroke="#292524" stroke-width="0.85"/>
                     </g>
                 `,
-                // KARTU SITUASI 12: Bonus Kinerja
                 bonus_kinerja: `
                     ${woodPedestal}
                     <g filter="url(#${uid})">
@@ -1100,27 +1098,6 @@
                         <ellipse cx="34.5" cy="31" rx="3.5" ry="2" transform="rotate(-25 34.5 31)" fill="#84a582" stroke="#3f3a34" stroke-width="0.7"/>
                         <ellipse cx="41.5" cy="28" rx="3.5" ry="2" transform="rotate(25 41.5 28)" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.7"/>
                     </g>
-                `,
-                // KARTU SITUASI 13: Proyek Freelance / Side Hustle
-                side_hustle: `
-                    ${woodPedestal}
-                    <g filter="url(#${uid})">
-                        <rect x="20" y="25" width="24" height="16" rx="2.5" fill="#b47b49" stroke="#3f3a34" stroke-width="0.85"/>
-                        <path d="M27,25 L27,21.5 L37,21.5 L37,25" fill="none" stroke="#3f3a34" stroke-width="1.3"/>
-                        <rect x="20" y="31" width="24" height="2" fill="#8f6336"/>
-                        <circle cx="32" cy="32" r="2.2" fill="#fde047" stroke="#3f3a34" stroke-width="0.7"/>
-                    </g>
-                `,
-                // KARTU SITUASI 14: Cashback & Reimburse Pajak
-                cashback_pajak: `
-                    ${woodPedestal}
-                    <g filter="url(#${uid})">
-                        <polygon points="22,20 40,20 40,42 37,40 34,42 31,40 28,42 25,40 22,42" fill="#faf7f2" stroke="#3f3a34" stroke-width="0.85"/>
-                        <line x1="26" y1="26" x2="36" y2="26" stroke="#84a582" stroke-width="1.8" stroke-linecap="round"/>
-                        <line x1="26" y1="30" x2="34" y2="30" stroke="#a8a29e" stroke-width="1.5" stroke-linecap="round"/>
-                        <circle cx="37" cy="36" r="5" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.8"/>
-                        <polyline points="34.8,36 36.4,37.6 39.4,34.4" fill="none" stroke="#faf7f2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    </g>
                 `
             };
 
@@ -1129,7 +1106,7 @@
         }
 
         // ==========================================
-        // 3. DATA 3 PROFIL KEHIDUPAN (10 BULAN)
+        // 3. DATA 3 PROFIL KEHIDUPAN (MODAL AWAL 1x GAJI, TARGET LAJANG 3x, LAINNYA 6x)
         // ==========================================
         const PROFILES_DATA = {
             single: {
@@ -1137,7 +1114,7 @@
                 income: 8000000,
                 expense: 4500000,
                 multiplier: 3,
-                startEF: 4000000,
+                startEF: 8000000, // 1 bulan gaji
                 accentText: "text-emerald-800",
                 accentBg: "bg-emerald-800"
             },
@@ -1146,23 +1123,24 @@
                 income: 14000000,
                 expense: 8000000,
                 multiplier: 6,
-                startEF: 16000000,
+                startEF: 14000000, // 1 bulan gaji
                 accentText: "text-sky-800",
                 accentBg: "bg-sky-800"
             },
             family: {
                 artKey: "family",
-                income: 20000000,
-                expense: 12000000,
-                multiplier: 12,
-                startEF: 48000000,
+                income: 25000000,
+                expense: 15000000,
+                multiplier: 6,
+                startEF: 25000000, // 1 bulan gaji
+                eventScale: 0.85,  // Nominal biaya situasi darurat & hiburan diturunkan 15% agar seimbang
                 accentText: "text-amber-800",
                 accentBg: "bg-amber-800"
             }
         };
 
         // ==========================================
-        // 3. KARTU SITUASI NETRAL (15 KARTU TANPA BOCORAN)
+        // 4. KARTU SITUASI NETRAL (BONUS KHUSUS BULAN KE-9)
         // ==========================================
         const EVENTS = [
             {
@@ -1173,14 +1151,14 @@
                 idText: {
                     title: "Tindakan Medis & Obat Khusus di IGD",
                     desc: "Anggota keluarga harus masuk IGD tengah malam dan membutuhkan tindakan medis serta obat khusus di luar plafon asuransi kesehatan.",
-                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Kesehatan dan keselamatan jiwa adalah prioritas mutlak. Dana Darurat Likuid menyelamatkanmu tanpa utang!",
-                    badCoach: "KURANG BIJAK: Mengabaikan darurat medis atau memakai Paylater berbunga 15%/bulan membahayakan kesehatan dan arus kasmu."
+                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Kesehatan dan keselamatan jiwa adalah prioritas mutlak. Dana Darurat Likuid menyelamatkanmu tanpa hutang!",
+                    badCoach: "KURANG BIJAK: Mengabaikan darurat medis atau memakai Hutang berbunga 15%/bulan membahayakan kesehatan dan arus kasmu."
                 },
                 enText: {
                     title: "Emergency Room Treatment & Medication",
                     desc: "A family member was rushed to the ER at midnight requiring urgent treatment and specialized medication beyond insurance coverage.",
                     goodCoach: "WISE DECISION (TRUE EMERGENCY): Health and safety come first. Your Liquid Emergency Fund covered it without debt!",
-                    badCoach: "UNWISE CHOICE: Delaying emergency medical care or taking 15%/month Paylater debt harms both health and cash flow."
+                    badCoach: "UNWISE CHOICE: Delaying emergency medical care or taking 15%/month debt harms both health and cash flow."
                 }
             },
             {
@@ -1192,7 +1170,7 @@
                     title: "Perawatan Saluran Akar Gigi Akut",
                     desc: "Sakit gigi hebat tiba-tiba menyerang hingga tidak bisa tidur dan bekerja. Dokter gigi menyarankan tindakan perawatan saluran akar segera.",
                     goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Tindakan medis mendesak yang mengganggu produktivitas kerja termasuk kebutuhan darurat yang sah.",
-                    badCoach: "KURANG BIJAK: Menahan nyeri medis akut atau berutang berbunga tinggi tidak bijak saat Dana Darurat seharusnya menjadi penopang."
+                    badCoach: "KURANG BIJAK: Menahan nyeri medis akut atau berhutang berbunga tinggi tidak bijak saat Dana Darurat seharusnya menjadi penopang."
                 },
                 enText: {
                     title: "Acute Dental Root Canal Procedure",
@@ -1228,13 +1206,13 @@
                     title: "Kendaraan Harian Turun Mesin Mendadak",
                     desc: "Motor atau mobil utama yang kamu pakai berangkat kerja setiap hari mogok total di jalan dan membutuhkan servis turun mesin agar bisa beroperasi kembali.",
                     goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Transportasi utama untuk mencari nafkah yang rusak tak terduga merupakan pengeluaran darurat valid.",
-                    badCoach: "KURANG BIJAK: Membiarkan transportasi utama lumpuh atau memakai Paylater berbunga 15% memperberat beban finansialmu."
+                    badCoach: "KURANG BIJAK: Membiarkan transportasi utama lumpuh atau memakai Hutang berbunga 15% memperberat beban finansialmu."
                 },
                 enText: {
                     title: "Daily Commute Vehicle Engine Breakdown",
                     desc: "The primary scooter or car you use to commute to work broke down completely and requires major engine repair to run again.",
                     goodCoach: "WISE DECISION (TRUE EMERGENCY): Unexpected repairs on your primary work commute vehicle qualify as a true emergency.",
-                    badCoach: "UNWISE CHOICE: Leaving your main commute vehicle inoperable or taking 15% Paylater debt adds unnecessary strain."
+                    badCoach: "UNWISE CHOICE: Leaving your main commute vehicle inoperable or taking 15% debt adds unnecessary strain."
                 }
             },
             {
@@ -1362,65 +1340,30 @@
                     goodCoach: "WISE CHOICE: Fitness and hobby spending feels much better when paid from your Lifestyle Fund or Free Cash!",
                     badCoach: "HAPPINESS UP (+15%), BUT UNWISE (-20%): Gym memberships are great, yet Emergency Funds are strictly for unforeseen crises."
                 }
-            },
-            {
-                id: "bonus_kinerja",
-                category: "bonus",
-                emoji: "🎁",
-                costRatio: 0.8,
-                idText: {
-                    title: "Pencairan Bonus Proyek & Kinerja",
-                    desc: "Perusahaan mencairkan insentif tambahan atas pencapaian target tim bulan ini di luar gaji pokok rutinmu.",
-                    goodCoach: "STRATEGI SEIMBANG: Menyimpan 80% bonus ke Dana Darurat dan 20% ke Pos Hiburan mempercepat target sekaligus menjaga kebahagiaan!",
-                    badCoach: "KURANG OPTIMAL: Menghabiskan seluruh bonus meningkatkan kebahagiaan sesaat, tetapi melewatkan peluang memperkuat keamanan finansial."
-                },
-                enText: {
-                    title: "Project & Performance Bonus Payout",
-                    desc: "Your company disbursed an extra performance incentive this month on top of your regular monthly salary.",
-                    goodCoach: "BALANCED STRATEGY: Saving 80% to your Emergency Fund and 20% to your Lifestyle Fund accelerates security while rewarding yourself!",
-                    badCoach: "SUBOPTIMAL CHOICE: Spending the entire bonus boosts short-term happiness, but misses a prime opportunity to strengthen your safety net."
-                }
-            },
-            {
-                id: "side_hustle",
-                category: "bonus",
-                emoji: "🚀",
-                costRatio: 0.65,
-                idText: {
-                    title: "Honor Proyek Freelance Akhir Pekan",
-                    desc: "Klien lama menghubungimu untuk membantu proyek konsultasi singkat akhir pekan dan langsung mentransfer honornya hari ini.",
-                    goodCoach: "STRATEGI SEIMBANG: Mengalokasikan mayoritas penghasilan tambahan ke Dana Darurat sambil menyisihkan 20% untuk self-reward sangat berkelanjutan!",
-                    badCoach: "KURANG OPTIMAL: Penghasilan tambahan langsung habis untuk konsumsi tanpa memperkuat banteng Dana Darurat."
-                },
-                enText: {
-                    title: "Weekend Freelance Consulting Payout",
-                    desc: "A former client hired you for a quick weekend consulting gig and transferred the honorarium directly today.",
-                    goodCoach: "BALANCED STRATEGY: Channeling most side-hustle income into Emergency Funds while keeping 20% for self-reward is sustainable!",
-                    badCoach: "SUBOPTIMAL CHOICE: Spending extra side income immediately misses a great boost to your Emergency Fund fortress."
-                }
-            },
-            {
-                id: "cashback_pajak",
-                category: "bonus",
-                emoji: "🧾",
-                costRatio: 0.6,
-                idText: {
-                    title: "Pengembalian Kelebihan Potongan & Klaim",
-                    desc: "Kamu menerima dana pengembalian administrasi dan klaim reimburse kantor dari pengeluaran bulan-bulan sebelumnya.",
-                    goodCoach: "STRATEGI SEIMBANG: Memasukkan dana tak terduga ini ke Dana Darurat Likuid dan Pos Hiburan membuat target 10 bulan jauh lebih ringan!",
-                    badCoach: "KURANG OPTIMAL: Menganggap dana reimburse sebagai 'uang kaget' untuk belanja impulsif menghambat target keamananmu."
-                },
-                enText: {
-                    title: "Tax Overpayment & Expense Reimbursement",
-                    desc: "You received a lump-sum administrative refund and work expense reimbursement from earlier months.",
-                    goodCoach: "BALANCED STRATEGY: Routing unexpected refunds into your Liquid Emergency Fund and Lifestyle Fund makes your 10-month goal much easier!",
-                    badCoach: "SUBOPTIMAL CHOICE: Treating reimbursements as 'free money' for impulse shopping slows down your safety net progress."
-                }
             }
         ];
 
+        const BONUS_EVENT_MONTH_9 = {
+            id: "bonus_kinerja",
+            category: "bonus",
+            emoji: "🎁",
+            costRatio: 0.9,
+            idText: {
+                title: "Pencairan Bonus Proyek & Kinerja Tahunan",
+                desc: "Evaluasi kuartal ketiga membuahkan hasil! Perusahaan mencairkan insentif kinerja tambahan bulan ini di luar gaji pokok rutinmu.",
+                goodCoach: "STRATEGI SEIMBANG: Menyimpan 80% bonus ke Dana Darurat dan 20% ke Pos Hiburan mempercepat target sekaligus menjaga kebahagiaan!",
+                badCoach: "KURANG OPTIMAL: Menghabiskan seluruh bonus meningkatkan kebahagiaan sesaat, tetapi melewatkan peluang memperkuat keamanan finansial."
+            },
+            enText: {
+                title: "Annual Project & Performance Bonus Payout",
+                desc: "Third-quarter evaluation paid off! Your company disbursed an extra performance incentive this month on top of your regular salary.",
+                goodCoach: "BALANCED STRATEGY: Saving 80% to your Emergency Fund and 20% to your Lifestyle Fund accelerates security while rewarding yourself!",
+                badCoach: "SUBOPTIMAL CHOICE: Spending the entire bonus boosts short-term happiness, but misses a prime opportunity to strengthen your safety net."
+            }
+        };
+
         // ==========================================
-        // 4. STATE PERMAINAN (10 BULAN - TANPA POTONG GAJI)
+        // 5. STATE PERMAINAN (10 BULAN)
         // ==========================================
         const TOTAL_MONTHS = 10;
 
@@ -1444,16 +1387,18 @@
             usedEvents: [],
             currentEvent: null,
             currentEventAmt: 0,
+            lastAllocPct: { ef: 0, life: 0, risk: 0 },
             allocEF: 0,
             allocLife: 0,
             allocRisk: 0,
-            auditLog: [],       // { month, isGood, idTitle, enTitle, idDesc, enDesc }
-            timelineLog: [],    // { month, idSummary, enSummary, status }
+            totalRiskInvested: 0,
+            auditLog: [],
+            timelineLog: [],
             endState: null
         };
 
         // ==========================================
-        // 5. WEB AUDIO API (SOUND EFFECTS)
+        // 6. WEB AUDIO API (SOUND EFFECTS)
         // ==========================================
         let audioCtx = null;
         function playTone(type) {
@@ -1546,7 +1491,7 @@
         }
 
         // ==========================================
-        // 6. BILINGUAL UI & RENDERING
+        // 7. BILINGUAL UI & RENDERING
         // ==========================================
         function toggleLanguage() {
             playTone('click');
@@ -1625,6 +1570,8 @@
             document.getElementById('end-grade-lbl').textContent = t.endGradeLbl;
             document.getElementById('end-lbl-ef').textContent = t.endEfLbl;
             document.getElementById('end-lbl-debt').textContent = t.endDebtLbl;
+            document.getElementById('end-lbl-life').textContent = t.endLifeLbl;
+            document.getElementById('end-lbl-risk').textContent = t.endRiskLbl;
             document.getElementById('end-lbl-mental').textContent = t.endMentalLbl;
             document.getElementById('end-lbl-happy').textContent = t.endHappyLbl;
             document.getElementById('end-lbl-wisdom').textContent = t.endWisdomLbl;
@@ -1648,7 +1595,6 @@
             ['single', 'married', 'family'].forEach(key => {
                 const p = PROFILES_DATA[key];
                 const pt = t.profiles[key];
-                const freeCF = p.income - p.expense;
                 const targetEF = p.expense * p.multiplier;
 
                 const card = document.createElement('div');
@@ -1699,7 +1645,7 @@
         }
 
         // ==========================================
-        // 7. UTILITAS FORMAT & LOG
+        // 8. UTILITAS FORMAT & LOG
         // ==========================================
         function rp(val) {
             return "Rp " + Math.round(val).toLocaleString("id-ID");
@@ -1735,7 +1681,7 @@
         }
 
         // ==========================================
-        // 8. ALUR SIMULASI 10 BULAN
+        // 9. ALUR SIMULASI 10 BULAN
         // ==========================================
         function startGame(key) {
             playTone('coin');
@@ -1762,9 +1708,11 @@
                 usedEvents: [],
                 currentEvent: null,
                 currentEventAmt: 0,
+                lastAllocPct: { ef: 0, life: 0, risk: 0 },
                 allocEF: 0,
                 allocLife: 0,
                 allocRisk: 0,
+                totalRiskInvested: 0,
                 auditLog: [],
                 timelineLog: [],
                 endState: null
@@ -1776,8 +1724,8 @@
             document.getElementById('game-log').innerHTML = '';
 
             pushLog(
-                `Misi 10 Bulan dimulai (${I18N.id.profiles[key].name}). Modal awal Dana Darurat: ${rp(p.startEF)}.`,
-                `10-Month Mission started (${I18N.en.profiles[key].name}). Initial Emergency Fund: ${rp(p.startEF)}.`,
+                `Misi 10 Bulan dimulai (${I18N.id.profiles[key].name}). Modal awal (1x gaji): ${rp(p.startEF)}.`,
+                `10-Month Mission started (${I18N.en.profiles[key].name}). Initial reserve (1x salary): ${rp(p.startEF)}.`,
                 "text-emerald-800 font-bold"
             );
             prepareMonthView(p.income, p.expense);
@@ -1787,10 +1735,17 @@
             document.getElementById('ui-cf-income').textContent = rp(actualIncome);
             document.getElementById('ui-cf-expense').textContent = rp(actualExpense);
 
-            // Default awal tidak otomatis preset menang mudah: menyisakan 30% di Biaya Belum Terbudget
-            document.getElementById('slider-ef').value = 30;
-            document.getElementById('slider-life').value = 20;
-            document.getElementById('slider-risk').value = 20;
+            // Bulan ke-1 dimulai dari 0% (semua sisa gaji masuk ke Biaya Belum Terbudget),
+            // Bulan ke-2 dan seterusnya mempertahankan persentase pilihan bulan sebelumnya
+            if (game.month === 1) {
+                document.getElementById('slider-ef').value = 0;
+                document.getElementById('slider-life').value = 0;
+                document.getElementById('slider-risk').value = 0;
+            } else {
+                document.getElementById('slider-ef').value = game.lastAllocPct.ef;
+                document.getElementById('slider-life').value = game.lastAllocPct.life;
+                document.getElementById('slider-risk').value = game.lastAllocPct.risk;
+            }
 
             refreshHUD();
             onSliderInput('init');
@@ -1938,26 +1893,34 @@
             game.wisdom += 5;
             playTone('coin');
             pushLog(
-                `Melunasi utang Paylater ${rp(pay)} dari Kas Bebas.`,
-                `Paid off ${rp(pay)} Paylater debt using Free Cash.`,
+                `Melunasi hutang ${rp(pay)} dari Kas Bebas.`,
+                `Paid off ${rp(pay)} debt using Free Cash.`,
                 "text-emerald-800 font-bold"
             );
-            showToast(game.lang === 'id' ? `Utang lunas ${rp(pay)}!` : `Paid off ${rp(pay)} debt!`);
+            showToast(game.lang === 'id' ? `Hutang lunas ${rp(pay)}!` : `Paid off ${rp(pay)} debt!`);
             refreshHUD();
             onSliderInput('init');
         }
 
         // ==========================================
-        // 9. EKSEKUSI ALOKASI & TARIK KARTU SITUASI
+        // 10. EKSEKUSI ALOKASI & TARIK KARTU SITUASI
         // ==========================================
         function executeMonth() {
             playTone('click');
             const p = PROFILES_DATA[game.profileKey];
 
+            // Simpan persentase pilihan bulan ini agar dipakai sebagai default bulan berikutnya
+            game.lastAllocPct = {
+                ef: parseInt(document.getElementById('slider-ef').value),
+                life: parseInt(document.getElementById('slider-life').value),
+                risk: parseInt(document.getElementById('slider-risk').value)
+            };
+
             game.cashFree -= (game.allocEF + game.allocLife + game.allocRisk);
             game.efLiquid += game.allocEF;
             game.lifeFund += game.allocLife;
             game.riskAsset += game.allocRisk;
+            game.totalRiskInvested += game.allocRisk;
 
             // Dampak Alokasi Pos Hiburan
             const lifeRatio = game.allocLife / p.expense;
@@ -1967,12 +1930,12 @@
             } else if (lifeRatio >= 0.08) {
                 game.happiness += 6;
                 game.wisdom += 3;
-            } else if (lifeRatio < 0.05) {
-                game.happiness -= 12;
+            } else if (lifeRatio < 0.05 && game.lifeFund === 0) {
+                game.happiness -= 10;
                 game.mental -= 3;
                 pushLog(
-                    `Alokasi pos hiburan terlalu pelit (< 5%): Kebahagiaan -12%.`,
-                    `Too restrictive on lifestyle budget (< 5%): Happiness -12%.`,
+                    `Alokasi pos hiburan terlalu minim (< 5%): Kebahagiaan -10%.`,
+                    `Too restrictive on lifestyle budget (< 5%): Happiness -10%.`,
                     "text-amber-800 font-semibold"
                 );
             }
@@ -2000,7 +1963,7 @@
                 spawnFloatingDelta('card-risk-box', `${pctStr >= 0 ? '+' : ''}${pctStr}%`, pctStr >= 0);
             }
 
-            // Bunga Paylater 15%/bulan
+            // Bunga Hutang 15%/bulan
             if (game.debt > 0) {
                 const interest = Math.round(game.debt * 0.15);
                 game.debt += interest;
@@ -2010,8 +1973,8 @@
                 triggerShake();
                 spawnFloatingDelta('card-debt', `+${rp(interest)}`, false);
                 pushLog(
-                    `Bunga Paylater 15% menambah utang +${rp(interest)}!`,
-                    `15% Paylater interest added +${rp(interest)} to debt!`,
+                    `Bunga Hutang 15% menambah hutang +${rp(interest)}!`,
+                    `15% Debt interest added +${rp(interest)} to debt!`,
                     "text-rose-700 font-bold"
                 );
             }
@@ -2024,18 +1987,24 @@
 
         function openRandomEvent() {
             const p = PROFILES_DATA[game.profileKey];
-            // Setiap bulan dari Bulan 1-10 memunculkan kartu situasi dinamis agar selalu engaging
-            let pool = EVENTS.filter(e => !game.usedEvents.includes(e.id));
-            if (pool.length === 0) {
-                game.usedEvents = [];
-                pool = EVENTS;
+            let ev;
+
+            // Bonus hanya ditaruh khusus pada Bulan ke-9, tidak di tengah-tengah bulan lainnya
+            if (game.month === 9) {
+                ev = BONUS_EVENT_MONTH_9;
+            } else {
+                let pool = EVENTS.filter(e => !game.usedEvents.includes(e.id));
+                if (pool.length === 0) {
+                    game.usedEvents = [];
+                    pool = EVENTS;
+                }
+                ev = pool[Math.floor(Math.random() * pool.length)];
+                game.usedEvents.push(ev.id);
             }
 
-            const ev = pool[Math.floor(Math.random() * pool.length)];
-            game.usedEvents.push(ev.id);
             game.currentEvent = ev;
-
-            const amt = Math.round((p.expense * ev.costRatio) / 50000) * 50000;
+            const scale = p.eventScale || 1;
+            const amt = Math.round((p.expense * ev.costRatio * scale) / 50000) * 50000;
             game.currentEventAmt = amt;
 
             playTone(ev.category === 'bonus' ? 'coin' : 'alarm');
@@ -2096,7 +2065,6 @@
                     </button>
                 `;
             } else {
-                // KARTU NETRAL: Tanpa bocoran status darurat atau godaan
                 badge.textContent = t.evNeutralBadge;
                 amtBox.innerHTML = `<span class="text-[11px] font-extrabold text-zinc-500 uppercase">${t.evNominalLbl}</span>
                                     <span class="font-mono-num text-base font-extrabold text-zinc-900">${rp(amt)}</span>`;
@@ -2133,8 +2101,8 @@
 
                     <button onclick="handleEventChoice('spend_debt')" class="tactile-btn w-full p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-950 text-left flex items-center justify-between gap-2">
                         <div>
-                            <div class="font-extrabold text-xs text-rose-800">4. Ambil Utang Paylater / Cicilan</div>
-                            <div class="text-[10px] text-rose-700">Utang bertambah + bunga 15%/bulan</div>
+                            <div class="font-extrabold text-xs text-rose-800">4. Ambil Hutang / Cicilan</div>
+                            <div class="text-[10px] text-rose-700">Hutang bertambah + bunga 15%/bulan</div>
                         </div>
                         <i class="fa-solid fa-credit-card text-base text-rose-700 shrink-0"></i>
                     </button>
@@ -2173,7 +2141,7 @@
 
                     <button onclick="handleEventChoice('spend_debt')" class="tactile-btn w-full p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-950 text-left flex items-center justify-between gap-2">
                         <div>
-                            <div class="font-extrabold text-xs text-rose-800">4. Use Paylater / High-Interest Credit</div>
+                            <div class="font-extrabold text-xs text-rose-800">4. Use Debt / High-Interest Credit</div>
                             <div class="text-[10px] text-rose-700">Adds debt + 15%/month interest</div>
                         </div>
                         <i class="fa-solid fa-credit-card text-base text-rose-700 shrink-0"></i>
@@ -2275,7 +2243,7 @@
                         true,
                         `Tepat Sasaran: ${ev.idText.title}`,
                         `Spot-On Priority: ${ev.enText.title}`,
-                        `Memakai Dana Darurat Likuid (${rp(amt)}) untuk krisis nyata tanpa berutang.`,
+                        `Memakai Dana Darurat Likuid (${rp(amt)}) untuk krisis nyata tanpa berhutang.`,
                         `Used Liquid Emergency Fund (${rp(amt)}) for a genuine crisis without debt.`
                     );
                     recordTimeline(
@@ -2285,7 +2253,6 @@
                     );
                     showFeedbackModal(isID ? "Keputusan Tepat Sasaran ✅" : "Spot-On Priority ✅", isID ? ev.idText.goodCoach : ev.enText.goodCoach, "🛡️", deltas);
                 } else {
-                    // Membobol Dana Darurat untuk konser/gadget -> Kebahagiaan +15%, Kebijaksanaan -20%
                     game.happiness += 15;
                     game.wisdom -= 20;
                     game.mental -= 6;
@@ -2354,7 +2321,6 @@
                         deltas
                     );
                 } else {
-                    // IDEAL: Pakai Pos Hiburan untuk konser/liburan -> Kebahagiaan +18% & Kebijaksanaan +10%
                     game.happiness += 18;
                     game.wisdom += 10;
                     game.mental += 4;
@@ -2371,7 +2337,7 @@
                         true,
                         `Sinking Fund Ideal: ${ev.idText.title}`,
                         `Ideal Sinking Fund: ${ev.enText.title}`,
-                        `Membiayai hiburan (${rp(amt)}) dari Pos Hiburan tanpa menyentuh Dana Darurat maupun berutang.`,
+                        `Membiayai hiburan (${rp(amt)}) dari Pos Hiburan tanpa menyentuh Dana Darurat maupun berhutang.`,
                         `Funded leisure (${rp(amt)}) via Lifestyle Fund without touching Emergency Fund or taking debt.`
                     );
                     recordTimeline(
@@ -2443,21 +2409,21 @@
                 ];
                 recordAudit(
                     false,
-                    `Utang Paylater 15%/bln: ${ev.idText.title}`,
-                    `15%/mo Paylater Debt: ${ev.enText.title}`,
-                    `Mengambil utang Paylater (${rp(amt)}) dengan bunga majemuk 15% per bulan.`,
-                    `Took Paylater debt (${rp(amt)}) compounding at 15% per month.`
+                    `Hutang 15%/bln: ${ev.idText.title}`,
+                    `15%/mo Debt: ${ev.enText.title}`,
+                    `Mengambil hutang (${rp(amt)}) dengan bunga majemuk 15% per bulan.`,
+                    `Took debt (${rp(amt)}) compounding at 15% per month.`
                 );
                 recordTimeline(
                     'bad',
-                    `Berutang Paylater ${rp(amt)} untuk "${ev.idText.title}" (Bunga 15%/bln).`,
-                    `Took Paylater debt ${rp(amt)} for "${ev.enText.title}" (15%/mo interest).`
+                    `Berhutang ${rp(amt)} untuk "${ev.idText.title}" (Bunga 15%/bln).`,
+                    `Took debt ${rp(amt)} for "${ev.enText.title}" (15%/mo interest).`
                 );
                 showFeedbackModal(
-                    isID ? "Jebakan Bunga Paylater 💳" : "Paylater Interest Trap 💳",
+                    isID ? "Jebakan Bunga Hutang 💳" : "High-Interest Debt Trap 💳",
                     isID
-                        ? (isRealCrisis ? ev.idText.badCoach : "Berutang Paylater berbunga 15%/bulan demi gaya hidup sangat berbahaya bagi kesehatan finansialmu!")
-                        : (isRealCrisis ? ev.enText.badCoach : "Taking 15%/month Paylater debt for lifestyle wants severely harms your financial stability!"),
+                        ? (isRealCrisis ? ev.idText.badCoach : "Berhutang berbunga 15%/bulan demi gaya hidup sangat berbahaya bagi kesehatan finansialmu!")
+                        : (isRealCrisis ? ev.enText.badCoach : "Taking 15%/month debt for lifestyle wants severely harms your financial stability!"),
                     "🔥",
                     deltas
                 );
@@ -2559,7 +2525,6 @@
             game.month += 1;
             const p = PROFILES_DATA[game.profileKey];
 
-            // Gaji bulanan selalu utuh & konsisten (tidak ada mekanik potong gaji)
             const currentIncome = p.income;
             const netCashFlow = currentIncome - p.expense;
             game.cashFree += netCashFlow;
@@ -2576,7 +2541,7 @@
         }
 
         // ==========================================
-        // 10. PENGECEKAN KALAH & EVALUASI RAPOR 3 PILAR
+        // 11. PENGECEKAN KALAH & EVALUASI RAPOR 3 PILAR
         // ==========================================
         function checkInstantGameOver() {
             const p = PROFILES_DATA[game.profileKey];
@@ -2585,12 +2550,12 @@
             if (game.debt > debtLimit) {
                 setGameOverState(
                     {
-                        title: "BANGKRUT TERLILIT UTANG!",
-                        reason: `Utang Paylater membengkak hingga ${rp(game.debt)} (melebihi batas 2x gaji bulanan) pada Bulan ke-${game.month}.`
+                        title: "BANGKRUT TERLILIT HUTANG!",
+                        reason: `Hutang membengkak hingga ${rp(game.debt)} (melebihi batas 2x gaji bulanan) pada Bulan ke-${game.month}.`
                     },
                     {
                         title: "BANKRUPT FROM HIGH-INTEREST DEBT!",
-                        reason: `Paylater debt ballooned to ${rp(game.debt)} (exceeding 2x monthly salary) in Month ${game.month}.`
+                        reason: `Debt ballooned to ${rp(game.debt)} (exceeding 2x monthly salary) in Month ${game.month}.`
                     }
                 );
                 return true;
@@ -2600,7 +2565,7 @@
                 setGameOverState(
                     {
                         title: "BURNOUT & STRES BERAT!",
-                        reason: `Skor Ketenangan Pikiran menyentuh 0% pada Bulan ke-${game.month} akibat tekanan utang atau krisis tak tertangani.`
+                        reason: `Skor Ketenangan Pikiran menyentuh 0% pada Bulan ke-${game.month} akibat tekanan hutang atau krisis tak tertangani.`
                     },
                     {
                         title: "SEVERE BURNOUT & STRESS!",
@@ -2659,7 +2624,7 @@
                         : "You took the first step to practice 10-month Emergency Fund planning."
                 },
                 sumImp: {
-                    id: idObj.reason + " Disiplin memprioritaskan Dana Darurat Likuid dan hindari utang berbunga tinggi.",
+                    id: idObj.reason + " Disiplin memprioritaskan Dana Darurat Likuid dan hindari hutang berbunga tinggi.",
                     en: enObj.reason + " Prioritize your Liquid Emergency Fund and avoid high-interest debt."
                 }
             };
@@ -2690,23 +2655,22 @@
             const isTargetAndDebtMet = (game.efLiquid >= targetEF) && (game.debt === 0) && (minMeter >= 40);
             game.screen = 'end';
 
-            if (isTargetAndDebtMet && mistakeCount === 0 && minMeter >= 65) {
-                // GRADE A: Hanya untuk permainan yang benar-benar sempurna (0 salah pilih situasi & indikator optimal)
+            if (isTargetAndDebtMet && mistakeCount === 0 && game.happiness >= 75 && minMeter >= 65) {
                 playTone('win');
                 game.endState = {
                     type: 'win',
                     grade: 'A',
                     id: {
                         title: "Perencana Keuangan Sempurna!",
-                        reason: `Luar biasa! Kamu mencapai 100% target Dana Darurat (${rp(game.efLiquid)}), bebas utang, menjaga seluruh indikator optimal, dan 100% akurat membedakan situasi darurat vs keinginan.`
+                        reason: `Luar biasa! Kamu mencapai 100% target Dana Darurat (${rp(game.efLiquid)}), bebas hutang, Kebahagiaan optimal (${game.happiness}%), dan 0 kesalahan dalam merespons seluruh kartu situasi.`
                     },
                     en: {
                         title: "Flawless Financial Planner!",
-                        reason: `Outstanding! You hit 100% of your Emergency Fund target (${rp(game.efLiquid)}), stayed debt-free, kept all meters optimal, and accurately judged every single situation card.`
+                        reason: `Outstanding! You hit 100% of your Emergency Fund target (${rp(game.efLiquid)}), stayed debt-free, maintained optimal Happiness (${game.happiness}%), and made 0 mistakes across all situation cards.`
                     },
                     sumGood: {
-                        id: "Sangat disiplin menabung Dana Darurat Likuid, bebas utang Paylater, menjaga keseimbangan Ketenangan & Kebahagiaan, serta tepat 100% dalam memilah situasi darurat.",
-                        en: "Highly disciplined in saving Liquid Emergency Funds, zero Paylater debt, balanced Peace of Mind & Happiness, and 100% accurate in judging emergencies."
+                        id: "Sangat disiplin menabung Dana Darurat Likuid, bebas hutang, menjaga keseimbangan Ketenangan & Kebahagiaan, serta tidak ada kesalahan sama sekali dalam memilah situasi darurat.",
+                        en: "Highly disciplined in saving Liquid Emergency Funds, zero debt, balanced Peace of Mind & Happiness, and zero mistakes in judging emergencies."
                     },
                     sumImp: {
                         id: "Pertahankan kebiasaan keuangan ini di dunia nyata dan mulai kembangkan portofolio investasi jangka panjang setelah Dana Darurat terisi penuh.",
@@ -2714,30 +2678,45 @@
                     }
                 };
             } else if (isTargetAndDebtMet && minMeter >= 55 && mistakeCount <= 2) {
-                // GRADE B: Dana & indikator sudah terjaga baik, namun ada 1-2 kesalahan membedakan situasi darurat
                 playTone('coin');
+                const idMistakeNote = mistakeCount === 0
+                    ? "dan tidak ada kesalahan dalam merespons kartu situasi, hanya skor Kebahagiaan masih di bawah 75%."
+                    : `namun masih terdapat ${mistakeCount} keputusan kurang tepat dalam merespons kartu situasi.`;
+                const enMistakeNote = mistakeCount === 0
+                    ? "with 0 mistakes on situation cards, though Happiness ended slightly below 75%."
+                    : `though there were ${mistakeCount} misjudged situation choices.`;
+                const idImpNote = mistakeCount === 0
+                    ? `Tidak ada kesalahan pada kartu situasi! Tingkatkan sedikit alokasi Pos Hiburan agar skor Kebahagiaan mencapai ≥ 75% (saat ini ${game.happiness}%) untuk meraih Grade A.`
+                    : `Belum maksimal membedakan situasi darurat nyata vs non-darurat (${mistakeCount} kesalahan keputusan). Pastikan Dana Darurat hanya dipakai untuk krisis mendesak, sementara hiburan memakai Pos Hiburan.`;
+                const enImpNote = mistakeCount === 0
+                    ? `Zero mistakes on situation cards! Slightly boost your Lifestyle Fund allocation so Happiness reaches ≥ 75% (currently ${game.happiness}%) to earn Grade A.`
+                    : `Not yet fully accurate at distinguishing true emergencies vs wants (${mistakeCount} misjudged choices). Reserve Emergency Funds strictly for crises and use your Lifestyle Fund for leisure.`;
+
                 game.endState = {
                     type: 'win',
                     grade: 'B',
                     id: {
-                        title: "Target Tercapai, Tingkatkan Ketelitian Situasi!",
-                        reason: `Selamat! Kamu berhasil memenuhi 100% target Dana Darurat (${rp(game.efLiquid)}) dan menjaga indikator keseimbangan dengan baik, namun masih terdapat ${mistakeCount} keputusan kurang tepat dalam merespons kartu situasi.`
+                        title: mistakeCount === 0 ? "Target Tercapai, Tingkatkan Kebahagiaan!" : "Target Tercapai, Tingkatkan Ketelitian Situasi!",
+                        reason: `Selamat! Kamu berhasil memenuhi 100% target Dana Darurat (${rp(game.efLiquid)}) dan menjaga indikator keseimbangan dengan baik, ${idMistakeNote}`
                     },
                     en: {
-                        title: "Target Reached, Sharpen Situation Judgment!",
-                        reason: `Well done! You hit 100% of your Emergency Fund target (${rp(game.efLiquid)}) and kept balance meters healthy, though there were ${mistakeCount} misjudged situation choices.`
+                        title: mistakeCount === 0 ? "Target Reached, Boost Happiness!" : "Target Reached, Sharpen Situation Judgment!",
+                        reason: `Well done! You hit 100% of your Emergency Fund target (${rp(game.efLiquid)}) and kept balance meters healthy, ${enMistakeNote}`
                     },
                     sumGood: {
-                        id: "Sudah bagus menjaga indikator Ketenangan, Kebahagiaan, dan Kebijaksanaan tetap sehat serta berhasil memenuhi 100% target Dana Darurat Likuid tanpa utang.",
-                        en: "Did a great job keeping Peace of Mind, Happiness, and Wisdom healthy while hitting 100% of your Liquid Emergency Fund target debt-free."
+                        id: mistakeCount === 0
+                            ? "Sudah sangat baik! Tidak ada kesalahan dalam merespons kartu situasi serta berhasil memenuhi 100% target Dana Darurat Likuid tanpa hutang."
+                            : "Sudah bagus menjaga indikator Ketenangan, Kebahagiaan, dan Kebijaksanaan tetap sehat serta berhasil memenuhi 100% target Dana Darurat Likuid tanpa hutang.",
+                        en: mistakeCount === 0
+                            ? "Great job! Zero mistakes in responding to situation cards while hitting 100% of your Liquid Emergency Fund target debt-free."
+                            : "Did a great job keeping Peace of Mind, Happiness, and Wisdom healthy while hitting 100% of your Liquid Emergency Fund target debt-free."
                     },
                     sumImp: {
-                        id: `Belum maksimal membedakan situasi darurat nyata vs non-darurat (${mistakeCount} kesalahan keputusan). Pastikan Dana Darurat hanya dipakai untuk krisis mendesak, sementara hiburan memakai Pos Hiburan.`,
-                        en: `Not yet fully accurate at distinguishing true emergencies vs wants (${mistakeCount} misjudged choices). Reserve Emergency Funds strictly for crises and use your Lifestyle Fund for leisure.`
+                        id: idImpNote,
+                        en: enImpNote
                     }
                 };
             } else {
-                // GRADE C: Indikator belum maksimal (< 55%) atau masih banyak pelanggaran/target belum 100%
                 playTone('coin');
                 game.endState = {
                     type: 'survived',
@@ -2755,8 +2734,8 @@
                         en: `Managed to survive through Month 10 and accumulated ${rp(game.efLiquid)} (${Math.round(efRatio * 100)}% of target) in Liquid Emergency Funds.`
                     },
                     sumImp: {
-                        id: `Indikator keseimbangan belum maksimal (skor terendah ${minMeter}%) dan terdapat ${mistakeCount} keputusan kurang tepat. Seimbangkan alokasi Dana Darurat dengan Pos Hiburan serta hindari utang Paylater.`,
-                        en: `Balance indicators weren't maximized (lowest meter at ${minMeter}%) alongside ${mistakeCount} suboptimal choices. Balance Emergency Fund savings with Lifestyle budgeting and avoid Paylater debt.`
+                        id: `Indikator keseimbangan belum maksimal (skor terendah ${minMeter}%) dan terdapat ${mistakeCount} keputusan kurang tepat. Seimbangkan alokasi Dana Darurat dengan Pos Hiburan serta hindari hutang.`,
+                        en: `Balance indicators weren't maximized (lowest meter at ${minMeter}%) alongside ${mistakeCount} suboptimal choices. Balance Emergency Fund savings with Lifestyle budgeting and avoid debt.`
                     }
                 };
             }
@@ -2780,17 +2759,17 @@
             const gradeEl = document.getElementById('end-grade');
 
             if (st.type === 'win') {
-                pill.textContent = isID ? `🏆 VICTORY • GRADE ${st.grade}` : `🏆 VICTORY • GRADE ${st.grade}`;
+                pill.textContent = `🏆 VICTORY • GRADE ${st.grade}`;
                 pill.className = "inline-block px-2.5 py-0.5 rounded-md bg-emerald-700 text-amber-200 text-[10px] font-black uppercase tracking-wider mb-1.5";
                 stamp.className = st.grade === 'A'
                     ? "animate-stamp w-16 h-16 rounded-2xl border-4 border-emerald-700 bg-emerald-50 text-emerald-800 flex flex-col items-center justify-center shrink-0 select-none"
                     : "animate-stamp w-16 h-16 rounded-2xl border-4 border-sky-700 bg-sky-50 text-sky-800 flex flex-col items-center justify-center shrink-0 select-none";
             } else if (st.type === 'survived') {
-                pill.textContent = isID ? "🛡️ SURVIVED • GRADE C" : "🛡️ SURVIVED • GRADE C";
+                pill.textContent = "🛡️ SURVIVED • GRADE C";
                 pill.className = "inline-block px-2.5 py-0.5 rounded-md bg-amber-400 text-zinc-900 text-[10px] font-black uppercase tracking-wider mb-1.5";
                 stamp.className = "animate-stamp w-16 h-16 rounded-2xl border-4 border-amber-600 bg-amber-50 text-amber-800 flex flex-col items-center justify-center shrink-0 select-none";
             } else {
-                pill.textContent = isID ? "💀 GAME OVER • GRADE F" : "💀 GAME OVER • GRADE F";
+                pill.textContent = "💀 GAME OVER • GRADE F";
                 pill.className = "inline-block px-2.5 py-0.5 rounded-md bg-rose-700 text-white text-[10px] font-black uppercase tracking-wider mb-1.5";
                 stamp.className = "animate-stamp w-16 h-16 rounded-2xl border-4 border-rose-700 bg-rose-50 text-rose-800 flex flex-col items-center justify-center shrink-0 select-none";
             }
@@ -2801,20 +2780,31 @@
             document.getElementById('end-sum-good').textContent = isID ? st.sumGood.id : st.sumGood.en;
             document.getElementById('end-sum-imp').textContent = isID ? st.sumImp.id : st.sumImp.en;
 
-            // Pilar 1: Ringkasan Skor
             document.getElementById('end-stat-ef').textContent = rp(game.efLiquid);
             document.getElementById('end-stat-ef-pct').textContent = isID ? `${pctEF}% dari ${rp(targetEF)}` : `${pctEF}% of ${rp(targetEF)}`;
             document.getElementById('end-stat-debt').textContent = rp(game.debt);
             document.getElementById('end-stat-debt-note').textContent = game.debt === 0
-                ? (isID ? "Bebas Utang ✓" : "Debt Free ✓")
-                : (isID ? "Terlilit Utang ✗" : "In Debt ✗");
+                ? (isID ? "Bebas Hutang ✓" : "Debt Free ✓")
+                : (isID ? "Terlilit Hutang ✗" : "In Debt ✗");
             document.getElementById('end-stat-debt-note').className = `text-[10px] font-bold ${game.debt === 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+
+            document.getElementById('end-stat-life').textContent = rp(game.lifeFund);
+            document.getElementById('end-stat-life-note').textContent = isID ? "Saldo Akhir Pos Hiburan" : "Ending Lifestyle Balance";
+
+            document.getElementById('end-stat-risk').textContent = rp(game.riskAsset);
+            const riskNetGain = game.riskAsset - game.totalRiskInvested;
+            const riskSign = riskNetGain > 0 ? "+" : (riskNetGain < 0 ? "-" : "");
+            document.getElementById('end-stat-risk-note').textContent = isID
+                ? `Imbal hasil: ${riskSign}${rp(Math.abs(riskNetGain))}`
+                : `Net return: ${riskSign}${rp(Math.abs(riskNetGain))}`;
+            document.getElementById('end-stat-risk-note').className = `font-mono-num text-[10px] font-bold ${
+                riskNetGain > 0 ? 'text-emerald-700' : (riskNetGain < 0 ? 'text-rose-700' : 'text-amber-800')
+            }`;
 
             document.getElementById('end-stat-mental').textContent = `${game.mental}%`;
             document.getElementById('end-stat-happy').textContent = `${game.happiness}%`;
             document.getElementById('end-stat-wisdom').textContent = `${game.wisdom}%`;
 
-            // Pilar 2: Evaluasi Kepatuhan Prinsip Keuangan (Dipisah Sukses vs Pelanggaran)
             const goodList = document.getElementById('end-good-list');
             const badList = document.getElementById('end-bad-list');
             goodList.innerHTML = '';
@@ -2823,7 +2813,6 @@
             const goodItems = game.auditLog.filter(a => a.isGood);
             const badItems = game.auditLog.filter(a => !a.isGood);
 
-            // Tambahkan evaluasi otomatis berdasarkan metrik akhir
             if (game.efLiquid >= targetEF) {
                 goodItems.unshift({
                     month: TOTAL_MONTHS,
@@ -2876,14 +2865,13 @@
                 });
             }
 
-            // Pilar 3: Rekomendasi Nyata & Timeline Keputusan
             const recBox = document.getElementById('end-recommendation-box');
             let recTextID = "";
             let recTextEN = "";
 
             if (game.debt > 0) {
-                recTextID = `<strong>Prioritas Utama:</strong> Segera hentikan penggunaan Paylater berbunga tinggi dan alokasikan minimal 50% sisa gaji untuk melunasi utang sebelum menambah investasi berisiko.`;
-                recTextEN = `<strong>Top Priority:</strong> Stop high-interest Paylater usage immediately and allocate at least 50% of disposable income to clear debt before adding risky investments.`;
+                recTextID = `<strong>Prioritas Utama:</strong> Segera hentikan penggunaan hutang berbunga tinggi dan alokasikan minimal 50% sisa gaji untuk melunasi hutang sebelum menambah investasi berisiko.`;
+                recTextEN = `<strong>Top Priority:</strong> Stop high-interest debt usage immediately and allocate at least 50% of disposable income to clear debt before adding risky investments.`;
             } else if (game.wisdom < 60) {
                 recTextID = `<strong>Saran Perbaikan:</strong> Pisahkan rekening <em>Dana Darurat</em> dengan <em>Pos Hiburan (Sinking Fund)</em>. Gunakan Pos Hiburan untuk konser/liburan agar Dana Darurat tidak tergerus kebutuhan konsumtif.`;
                 recTextEN = `<strong>Actionable Tip:</strong> Separate your <em>Emergency Fund</em> from your <em>Lifestyle Sinking Fund</em>. Fund concerts and trips from your Lifestyle Fund so emergencies stay protected.`;
