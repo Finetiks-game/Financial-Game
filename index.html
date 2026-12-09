@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Uji Ketahanan Finansial: Master Arus Kas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces (Editorial Display), Plus Jakarta Sans (UI), JetBrains Mono (Tabular Numbers) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-desk: #e5dfd3;
+            --bg-paper: #faf7f2;
+            --bg-card: #ffffff;
+            --ink-primary: #18181b;
+            --ink-secondary: #52525b;
+            --border-ink: #1e293b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-desk);
+            /* Tekstur pola titik meja permainan taktil (Tabletop subtle dot-grid) */
+            background-image: radial-gradient(#c7bead 1px, transparent 1px);
+            background-size: 18px 18px;
+            color: var(--ink-primary);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Fraunces', serif;
+            letter-spacing: -0.02em;
+        }
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Bingkai utama ala handheld / mobile game portrait */
+        .game-shell {
+            background-color: var(--bg-paper);
+            border-left: 2px solid #d6cfc2;
+            border-right: 2px solid #d6cfc2;
+            box-shadow: 0 20px 50px rgba(24, 24, 27, 0.14);
+        }
+
+        /* Kartu taktil ala board game dengan border tegas & offset shadow */
+        .tactile-card {
+            background: var(--bg-card);
+            border: 2px solid #27272a;
+            box-shadow: 0 4px 0 #27272a;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .tactile-card-interactive:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #27272a;
+        }
+
+        .tactile-card-interactive:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #27272a;
+        }
+
+        .tactile-btn {
+            border: 2px solid #18181b;
+            box-shadow: 0 3px 0 #18181b;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+        }
+
+        .tactile-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #18181b;
+        }
+
+        /* Animasi Kartu Kejadian & Feedback */
+        @keyframes cardDeal {
+            0% { opacity: 0; transform: translateY(28px) rotate(-2deg) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+        }
+        .animate-card-deal {
+            animation: cardDeal 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes shakeScreen {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px) rotate(-0.5deg); }
+            40% { transform: translateX(6px) rotate(0.5deg); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shakeScreen 0.4s ease-in-out;
+        }
+
+        @keyframes stampSlam {
+            0% { opacity: 0; transform: scale(2.4) rotate(-18deg); }
+            70% { opacity: 1; transform: scale(0.92) rotate(-6deg); }
+            100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+        }
+        .animate-stamp {
+            animation: stampSlam 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes floatDelta {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+            20% { opacity: 1; transform: translate(-50%, 0px) scale(1.05); }
+            80% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -28px) scale(0.95); }
+        }
+        .animate-float-delta {
+            animation: floatDelta 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes cardTiltIn {
+            0% { opacity: 0; transform: perspective(700px) rotateY(-14deg) translateY(24px) scale(0.94); }
+            100% { opacity: 1; transform: perspective(700px) rotateY(0deg) translateY(0) scale(1); }
+        }
+        .animate-card-tilt {
+            animation: cardTiltIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom Range Slider Taktil */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            height: 30px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 2.5px solid #18181b;
+            box-shadow: 0 2px 0 #18181b;
+            cursor: pointer;
+            margin-top: -8px;
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 9px;
+            cursor: pointer;
+            background: #e4e4e7;
+            border: 1.5px solid #27272a;
+            border-radius: 999px;
+        }
+
+        /* Custom Scrollbar rapi */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    </style>
+</head>
+<body class="antialiased flex justify-center">
+
+    <!-- Bingkai Utama Mobile-First Portrait (Max-width 500px) -->
+    <div id="app-shell" class="game-shell w-full max-w-[500px] min-h-screen flex flex-col justify-between relative">
+        
+        <div>
+            <!-- Top Game Header -->
+            <header class="sticky top-0 z-30 bg-[#faf7f2]/95 backdrop-blur-md border-b-2 border-zinc-800 px-3.5 py-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-700 border-2 border-zinc-900 shadow-[0_2px_0_#18181b] flex items-center justify-center text-amber-200 shrink-0">
+                            <i class="fa-solid fa-scale-balanced text-sm"></i>
+                        </div>
+                        <div>
+                            <h1 id="nav-title" class="font-display font-black text-sm leading-none text-zinc-900 tracking-tight">KETAHANAN FINANSIAL</h1>
+                            <span id="nav-subtitle" class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block mt-0.5">Master Arus Kas • 10 Bulan</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <!-- Toggle Bahasa ID / EN -->
+                        <button id="langToggleBtn" onclick="toggleLanguage()" class="tactile-btn px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-400 text-zinc-900 text-xs font-extrabold flex items-center gap-1" aria-label="Switch Language">
+                            <span id="lang-flag">🇮🇩</span>
+                            <span id="lang-code">ID</span>
+                        </button>
+
+                        <!-- Tombol Panduan Prinsip -->
+                        <button onclick="openRulesModal()" class="tactile-btn px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-extrabold flex items-center gap-1" aria-label="Guide">
+                            <i class="fa-solid fa-compass text-emerald-700"></i>
+                            <span id="btn-rules-text">Prinsip</span>
+                        </button>
+
+                        <!-- Tombol Mute / Unmute -->
+                        <button id="soundToggleBtn" onclick="toggleSound()" class="tactile-btn w-8 h-8 rounded-lg bg-white hover:bg-zinc-100 text-zinc-800 flex items-center justify-center shrink-0" aria-label="Toggle Sound">
+                            <i id="soundIcon" class="fa-solid fa-volume-high text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Konten Utama -->
+            <main class="px-3.5 pt-4 pb-8">
+
+                <!-- ========================================================= -->
+                <!-- SCREEN 1: PILIH KARAKTER & MISI 10 BULAN                  -->
+                <!-- ========================================================= -->
+                <section id="screen-intro" class="animate-card-deal space-y-4">
+                    <div class="tactile-card rounded-2xl p-4 bg-gradient-to-br from-emerald-900 to-zinc-900 text-[#faf7f2] relative overflow-hidden">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-300 text-zinc-900 text-[10px] font-black uppercase tracking-wider mb-2">
+                            <i class="fa-solid fa-hourglass-half"></i> <span id="intro-badge">Simulasi Arus Kas 10 Bulan</span>
+                        </div>
+                        <h2 id="intro-heading" class="font-display text-2xl font-black leading-tight mb-1.5 text-white">
+                            Uji Ketahanan Finansial & Arus Kasmu!
+                        </h2>
+                        <p id="intro-desc" class="text-zinc-200 text-xs leading-relaxed">
+                            Atur arus kas bulanan, dana darurat, analisis kartu situasi secara kritis tanpa bocoran label, dan jaga keseimbangan antara kebijaksanaan dan level kebahagiaan.
+                        </p>
+                    </div>
+
+                    <!-- Pilihan 3 Profil Kehidupan -->
+                    <div>
+                        <div id="intro-choose-lbl" class="text-[11px] font-black uppercase tracking-wider text-zinc-500 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-id-card-clip text-zinc-700"></i> Pilih Skenario Kehidupan:
+                        </div>
+                        <div id="profile-cards-container" class="space-y-3">
+                            <!-- Dirender dinamis dengan ilustrasi Isometric Diorama SVG -->
+                        </div>
+                    </div>
+
+                    <!-- Aturan Menang & Kalah Ringkas -->
+                    <div class="tactile-card rounded-2xl p-3.5 bg-amber-50/90 space-y-2 text-xs">
+                        <div class="flex items-start gap-2">
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white font-black text-[10px] shrink-0 mt-0.5">WIN</span>
+                            <p id="intro-win-desc" class="text-zinc-800 leading-snug">
+                                Capai <strong>100% Target Dana Darurat</strong> di Bulan ke-10, Utang Paylater <strong>Rp 0</strong>, serta 3 indikator keseimbangan masing-masing <strong>&ge; 40%</strong>.
+                            </p>
+                        </div>
+                        <div class="flex items-start gap-2 border-t border-amber-200/80 pt-2">
+                            <span class="px-1.5 py-0.5 rounded bg-rose-700 text-white font-black text-[10px] shrink-0 mt-0.5">LOSE</span>
+                            <p id="intro-lose-desc" class="text-zinc-800 leading-snug">
+                                Kalah seketika jika <strong>Utang Paylater &gt; 2x Gaji</strong>, atau salah satu dari 3 indikator (<strong>Ketenangan, Kebahagiaan, Kebijaksanaan</strong>) menyentuh <strong>0%</strong>!
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- SCREEN 2: ARENA SIMULASI 10 BULAN                         -->
+                <!-- ========================================================= -->
+                <section id="screen-game" class="hidden space-y-3">
+                    
+                    <!-- HUD Atas: Kalender Bulan (1/10) & 3 Indikator Keseimbangan -->
+                    <div class="tactile-card rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <!-- Badge Kalender Bulan -->
+                                <div class="px-2.5 py-1.5 rounded-xl bg-zinc-900 text-white border border-zinc-700 flex items-center gap-2 shrink-0">
+                                    <div class="text-center">
+                                        <span id="ui-month-label" class="text-[8px] uppercase tracking-widest text-amber-300 font-extrabold block leading-none">BLN</span>
+                                        <span id="ui-month" class="font-mono-num text-base font-extrabold leading-tight">1<span class="text-[11px] text-zinc-400">/10</span></span>
+                                    </div>
+                                    <div class="h-6 w-[1px] bg-zinc-700"></div>
+                                    <div>
+                                        <span id="ui-month-name" class="text-xs font-extrabold text-white block leading-none">Januari</span>
+                                        <span id="ui-persona-badge" class="text-[10px] font-bold text-emerald-300 block mt-0.5">Lajang</span>
+                                    </div>
+                                </div>
+
+                                <!-- Badge Smart Streak (Combo Bijak) -->
+                                <div id="ui-streak-badge" class="hidden px-2 py-1.5 rounded-xl bg-amber-300 border-2 border-zinc-900 shadow-[0_2px_0_#18181b] text-zinc-900 flex items-center gap-1 shrink-0">
+                                    <span class="text-xs">🔥</span>
+                                    <div>
+                                        <span id="ui-streak-val" class="font-mono-num text-xs font-black leading-none block">2x</span>
+                                        <span id="ui-streak-lbl" class="text-[8px] font-black uppercase tracking-tight block leading-none mt-0.5">STREAK</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="resetToMenu()" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-rose-100 text-zinc-700 hover:text-rose-700 border border-zinc-300 text-[11px] font-extrabold transition flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> <span id="txt-restart">Ulang</span>
+                            </button>
+                        </div>
+
+                        <!-- 3 Indikator Keseimbangan Hidup & Finansial -->
+                        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                            <!-- 1. Ketenangan Pikiran -->
+                            <div id="meter-box-mental" class="relative bg-[#faf7f2] p-2 rounded-xl border border-zinc-300">
+                                <div class="flex justify-between items-center text-[10px] font-extrabold mb-1">
+                                    <span id="ui-mental-emoji">😌</span>
+                                    <span id="ui-mental-val" class="font-mono-num text-emerald-800">80%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden mb-1">
+                                    <div id="ui-mental-bar" class="h-full bg-emerald-600 transition-all duration-500" style="width: 80%"></div>
+                                </div>
+                                <span id="lbl-meter-mental" class="text-[9px] font-bold text-zinc-600 block truncate">Ketenangan</span>
+                            </div>
+
+                            <!-- 2. Kebahagiaan -->
+                            <div id="meter-box-happy" class="relative bg-[#faf7f2] p-2 rounded-xl border border-zinc-300">
+                                <div class="flex justify-between items-center text-[10px] font-extrabold mb-1">
+                                    <span id="ui-happy-emoji">😄</span>
+                                    <span id="ui-happy-val" class="font-mono-num text-sky-800">75%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden mb-1">
+                                    <div id="ui-happy-bar" class="h-full bg-sky-600 transition-all duration-500" style="width: 75%"></div>
+                                </div>
+                                <span id="lbl-meter-happy" class="text-[9px] font-bold text-zinc-600 block truncate">Kebahagiaan</span>
+                            </div>
+
+                            <!-- 3. Kebijaksanaan Finansial -->
+                            <div id="meter-box-wisdom" class="relative bg-[#faf7f2] p-2 rounded-xl border border-zinc-300">
+                                <div class="flex justify-between items-center text-[10px] font-extrabold mb-1">
+                                    <span id="ui-wisdom-emoji">🧠</span>
+                                    <span id="ui-wisdom-val" class="font-mono-num text-indigo-800">70%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden mb-1">
+                                    <div id="ui-wisdom-bar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 70%"></div>
+                                </div>
+                                <span id="lbl-meter-wisdom" class="text-[9px] font-bold text-zinc-600 block truncate">Kebijaksanaan</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Utama Benteng Dana Darurat (Highlight Utama) -->
+                    <div id="card-ef-main" class="relative tactile-card rounded-2xl p-3.5 bg-emerald-50/70">
+                        <div class="flex justify-between items-center mb-1">
+                            <span id="lbl-card-ef" class="text-[10px] font-black text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-emerald-700"></i> Dana Darurat Likuid (RDPU)
+                            </span>
+                            <span id="ui-ef-mult" class="font-mono-num px-2 py-0.5 rounded-md bg-emerald-800 text-amber-200 text-[10px] font-extrabold">1.0x</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2 my-1">
+                            <div id="ui-ef-bal" class="font-mono-num text-xl font-extrabold text-emerald-900">Rp 0</div>
+                            <div class="text-[11px] font-bold text-zinc-600">
+                                <span id="lbl-ef-target">Target</span>: <span id="ui-ef-target" class="font-mono-num font-extrabold text-zinc-900">Rp 0</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2.5 bg-white border border-zinc-800 rounded-full overflow-hidden">
+                            <div id="ui-ef-bar" class="h-full bg-emerald-600 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] font-bold text-emerald-900 mt-1">
+                            <span id="lbl-ef-yield">Imbal hasil stabil +0.4%/bln • Cair instan</span>
+                            <span id="ui-ef-pct" class="font-mono-num font-black">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Grid 3 Kantong Dompet: Pos Hiburan, Aset Volatil, Utang Paylater -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <!-- Pos Hiburan -->
+                        <div id="card-life-box" class="relative tactile-card rounded-xl p-2.5 bg-sky-50/60">
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="lbl-card-life" class="text-[9px] font-black text-sky-950 uppercase">Pos Hiburan</span>
+                                <i class="fa-solid fa-ticket text-sky-700 text-[10px]"></i>
+                            </div>
+                            <div id="ui-life-bal" class="font-mono-num text-xs font-extrabold text-sky-900 truncate">Rp 0</div>
+                            <span id="lbl-card-life-sub" class="text-[9px] text-zinc-500 block mt-0.5 leading-tight">Dana konser/hobi</span>
+                        </div>
+
+                        <!-- Aset Volatil -->
+                        <div id="card-risk-box" class="relative tactile-card rounded-xl p-2.5 bg-amber-50/60">
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="lbl-card-risk" class="text-[9px] font-black text-amber-950 uppercase">Volatil</span>
+                                <span id="ui-risk-trend" class="font-mono-num text-[9px] font-extrabold text-zinc-500">0%</span>
+                            </div>
+                            <div id="ui-risk-bal" class="font-mono-num text-xs font-extrabold text-amber-800 truncate">Rp 0</div>
+                            <span id="lbl-card-risk-sub" class="text-[9px] text-zinc-500 block mt-0.5 leading-tight">Jual paksa -25%</span>
+                        </div>
+
+                        <!-- Utang Paylater -->
+                        <div id="card-debt" class="relative tactile-card rounded-xl p-2.5 bg-rose-50/60">
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="lbl-card-debt" class="text-[9px] font-black text-rose-950 uppercase">Paylater</span>
+                                <span class="font-mono-num text-[8px] font-extrabold text-rose-700 bg-rose-200/80 px-1 rounded">+15%</span>
+                            </div>
+                            <div id="ui-debt-bal" class="font-mono-num text-xs font-extrabold text-rose-700 truncate">Rp 0</div>
+                            <span class="text-[9px] text-zinc-500 block mt-0.5 truncate"><span id="lbl-debt-limit">Max</span>: <strong id="ui-debt-limit" class="font-mono-num text-rose-800">Rp 0</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Panel Alokasi Gaji Bulanan -->
+                    <div class="tactile-card rounded-2xl p-3.5 space-y-3">
+                        <!-- Rincian Arus Kas Bulan Ini -->
+                        <div class="bg-[#faf7f2] rounded-xl p-2.5 border border-zinc-300 space-y-1 text-xs">
+                            <div class="flex justify-between">
+                                <span id="lbl-cf-income" class="text-zinc-600 font-medium">Gaji Masuk Bulan Ini:</span>
+                                <span id="ui-cf-income" class="font-mono-num font-bold text-zinc-900">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between text-rose-700">
+                                <span id="lbl-cf-expense" class="font-medium">− Kebutuhan Pokok Wajib:</span>
+                                <span id="ui-cf-expense" class="font-mono-num font-bold">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center border-t border-zinc-300 pt-1.5 mt-1">
+                                <span id="lbl-cf-pool" class="font-extrabold text-zinc-900">Sisa Gaji Siap Alokasi:</span>
+                                <span id="ui-cf-pool" class="font-mono-num font-extrabold text-base text-emerald-800">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Peringatan Utang Paylater (Muncul jika ada utang) -->
+                        <div id="debt-alert-box" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs space-y-2">
+                            <p id="txt-debt-warning" class="text-rose-900 leading-snug">
+                                Utang Paylater berbunga <strong>15%/bulan</strong>! Lunasi segera pakai Sisa Gaji.
+                            </p>
+                            <button id="btn-pay-debt" onclick="payDebtWithCash()" class="tactile-btn w-full py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs">
+                                Lunasi Utang Sekarang
+                            </button>
+                        </div>
+
+                        <!-- 3 Slider Alokasi + Biaya Belum Terbudget -->
+                        <div class="space-y-2.5">
+                            <!-- 1. Dana Darurat Likuid -->
+                            <div class="bg-emerald-50/80 border border-emerald-300 rounded-xl p-2.5">
+                                <div class="flex justify-between items-center text-xs mb-0.5">
+                                    <span id="lbl-slider-ef" class="font-extrabold text-emerald-950">1. Dana Darurat Likuid</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="pct-alloc-ef" class="font-mono-num px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-950 text-[10px] font-black">30%</span>
+                                        <span id="label-alloc-ef" class="font-mono-num font-extrabold text-emerald-800">Rp 0</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="slider-ef" min="0" max="100" step="5" value="30" oninput="onSliderInput('ef')" class="w-full">
+                            </div>
+
+                            <!-- 2. Pos Hiburan (Sinking Fund) -->
+                            <div class="bg-sky-50/80 border border-sky-300 rounded-xl p-2.5">
+                                <div class="flex justify-between items-center text-xs mb-0.5">
+                                    <span id="lbl-slider-life" class="font-extrabold text-sky-950">2. Pos Hiburan (Sinking Fund)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="pct-alloc-life" class="font-mono-num px-1.5 py-0.5 rounded bg-sky-200/80 text-sky-950 text-[10px] font-black">20%</span>
+                                        <span id="label-alloc-life" class="font-mono-num font-extrabold text-sky-800">Rp 0</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="slider-life" min="0" max="100" step="5" value="20" oninput="onSliderInput('life')" class="w-full">
+                            </div>
+
+                            <!-- 3. Investasi Volatil -->
+                            <div class="bg-amber-50/80 border border-amber-300 rounded-xl p-2.5">
+                                <div class="flex justify-between items-center text-xs mb-0.5">
+                                    <span id="lbl-slider-risk" class="font-extrabold text-amber-950">3. Investasi Volatil (Saham/Kripto)</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="pct-alloc-risk" class="font-mono-num px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] font-black">20%</span>
+                                        <span id="label-alloc-risk" class="font-mono-num font-extrabold text-amber-800">Rp 0</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="slider-risk" min="0" max="100" step="5" value="20" oninput="onSliderInput('risk')" class="w-full">
+                            </div>
+
+                            <!-- 4. Biaya Belum Terbudget (Sisa Kas Tunai Bebas) -->
+                            <div class="bg-zinc-100/90 border-2 border-dashed border-zinc-400 rounded-xl p-2.5">
+                                <div class="flex justify-between items-center text-xs">
+                                    <div>
+                                        <span id="lbl-rem-cash" class="font-extrabold text-zinc-900 block">4. Biaya Belum Terbudget (Kas Bebas)</span>
+                                        <span id="lbl-rem-cash-sub" class="text-[10px] text-zinc-500">Sisa alokasi yang belum ditempatkan</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span id="pct-alloc-rem" class="font-mono-num px-1.5 py-0.5 rounded bg-zinc-300 text-zinc-900 text-[10px] font-black">30%</span>
+                                        <span id="label-alloc-rem" class="font-mono-num font-extrabold text-zinc-900">Rp 0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Eksekusi -->
+                        <div class="pt-1">
+                            <button onclick="executeMonth()" class="tactile-btn w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center gap-2">
+                                <span id="btn-exec-month">Kunci Alokasi & Tarik Kartu Bulan Ini</span>
+                                <i class="fa-solid fa-cards"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mini Jurnal Aktivitas -->
+                    <div class="tactile-card rounded-xl p-3 bg-[#faf7f2]">
+                        <div id="lbl-log-title" class="text-[10px] font-black uppercase tracking-wider text-zinc-500 mb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-scroll"></i> Catatan Terkini
+                        </div>
+                        <div id="game-log" class="space-y-1 max-h-24 overflow-y-auto text-[11px] text-zinc-700 pr-1"></div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- SCREEN 3: RAPOR FINANSIAL TERSTRUKTUR (END-OF-GAME)       -->
+                <!-- ========================================================= -->
+                <section id="screen-end" class="hidden animate-card-deal space-y-4">
+                    
+                    <!-- Header Rapor & Stempel Grade -->
+                    <div class="tactile-card rounded-2xl p-4 bg-white relative overflow-hidden">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div>
+                                <span id="end-status-pill" class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider mb-1.5">
+                                    VICTORY
+                                </span>
+                                <h2 id="end-title" class="font-display text-xl font-black text-zinc-900 leading-tight">
+                                    Benteng Finansial Kokoh!
+                                </h2>
+                            </div>
+                            <!-- Stempel Peringkat -->
+                            <div id="end-stamp-box" class="animate-stamp w-16 h-16 rounded-2xl border-4 flex flex-col items-center justify-center shrink-0 select-none">
+                                <span id="end-grade-lbl" class="text-[8px] font-black uppercase tracking-widest leading-none">GRADE</span>
+                                <span id="end-grade" class="font-display text-3xl font-black leading-none mt-0.5">A</span>
+                            </div>
+                        </div>
+                        <p id="end-reason" class="text-xs text-zinc-600 leading-relaxed border-t border-zinc-200 pt-2.5">
+                            Ringkasan hasil akhir...
+                        </p>
+
+                        <!-- Summary: Apa yang Sudah Baik & Apa yang Perlu Di-improve -->
+                        <div class="grid grid-cols-1 gap-2 mt-3 pt-3 border-t border-zinc-200 text-xs">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300">
+                                <div id="end-sum-good-lbl" class="text-[10px] font-black uppercase tracking-wider text-emerald-800 mb-0.5 flex items-center gap-1">
+                                    <i class="fa-solid fa-thumbs-up"></i> Apa yang Sudah Baik
+                                </div>
+                                <p id="end-sum-good" class="text-emerald-950 leading-snug font-medium">...</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300">
+                                <div id="end-sum-imp-lbl" class="text-[10px] font-black uppercase tracking-wider text-amber-800 mb-0.5 flex items-center gap-1">
+                                    <i class="fa-solid fa-wrench"></i> Apa yang Perlu Di-improve
+                                </div>
+                                <p id="end-sum-imp" class="text-amber-950 leading-snug font-medium">...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PILAR 1: RINGKASAN SKOR & KONDISI AKHIR -->
+                    <div class="tactile-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center gap-2 border-b-2 border-zinc-900 pb-2">
+                            <span class="w-6 h-6 rounded-md bg-zinc-900 text-amber-300 font-mono-num text-xs font-extrabold flex items-center justify-center">1</span>
+                            <h3 id="rep-sec1-title" class="font-display font-extrabold text-sm text-zinc-900">Ringkasan Skor & Kondisi Akhir</h3>
+                        </div>
+
+                        <!-- Progress Dana Darurat & Utang -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300">
+                                <span id="end-lbl-ef" class="text-[10px] font-bold text-emerald-900 block">Dana Darurat Likuid</span>
+                                <span id="end-stat-ef" class="font-mono-num text-sm font-extrabold text-emerald-950 block mt-0.5">Rp 0</span>
+                                <span id="end-stat-ef-pct" class="font-mono-num text-[10px] font-extrabold text-emerald-700">100% Target</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300">
+                                <span id="end-lbl-debt" class="text-[10px] font-bold text-rose-900 block">Sisa Utang Paylater</span>
+                                <span id="end-stat-debt" class="font-mono-num text-sm font-extrabold text-rose-950 block mt-0.5">Rp 0</span>
+                                <span id="end-stat-debt-note" class="text-[10px] font-bold text-emerald-700">Bebas Utang</span>
+                            </div>
+                        </div>
+
+                        <!-- 3 Indikator Keseimbangan Akhir -->
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2 rounded-xl bg-[#faf7f2] border border-zinc-300">
+                                <span id="end-lbl-mental" class="text-[10px] font-bold text-zinc-500 block">Ketenangan</span>
+                                <span id="end-stat-mental" class="font-mono-num text-base font-extrabold text-emerald-700">80%</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-[#faf7f2] border border-zinc-300">
+                                <span id="end-lbl-happy" class="text-[10px] font-bold text-zinc-500 block">Kebahagiaan</span>
+                                <span id="end-stat-happy" class="font-mono-num text-base font-extrabold text-sky-700">75%</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-[#faf7f2] border border-zinc-300">
+                                <span id="end-lbl-wisdom" class="text-[10px] font-bold text-zinc-500 block">Kebijaksanaan</span>
+                                <span id="end-stat-wisdom" class="font-mono-num text-base font-extrabold text-indigo-700">85%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PILAR 2: EVALUASI KEPATUHAN PRINSIP KEUANGAN -->
+                    <div class="tactile-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center gap-2 border-b-2 border-zinc-900 pb-2">
+                            <span class="w-6 h-6 rounded-md bg-zinc-900 text-amber-300 font-mono-num text-xs font-extrabold flex items-center justify-center">2</span>
+                            <h3 id="rep-sec2-title" class="font-display font-extrabold text-sm text-zinc-900">Evaluasi Kepatuhan Prinsip Keuangan</h3>
+                        </div>
+
+                        <!-- Sub-blok Poin Keberhasilan -->
+                        <div class="space-y-1.5">
+                            <div id="rep-good-header" class="text-[11px] font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check"></i> Poin Keberhasilan (Sesuai Prinsip)
+                            </div>
+                            <ul id="end-good-list" class="space-y-1.5 text-xs"></ul>
+                        </div>
+
+                        <!-- Sub-blok Pelanggaran / Area Evaluasi -->
+                        <div class="space-y-1.5 pt-2 border-t border-zinc-200">
+                            <div id="rep-bad-header" class="text-[11px] font-black uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Poin Evaluasi & Pelanggaran Prinsip
+                            </div>
+                            <ul id="end-bad-list" class="space-y-1.5 text-xs"></ul>
+                        </div>
+                    </div>
+
+                    <!-- PILAR 3: REKOMENDASI AKSI & LOG KEPUTUSAN BULANAN -->
+                    <div class="tactile-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center gap-2 border-b-2 border-zinc-900 pb-2">
+                            <span class="w-6 h-6 rounded-md bg-zinc-900 text-amber-300 font-mono-num text-xs font-extrabold flex items-center justify-center">3</span>
+                            <h3 id="rep-sec3-title" class="font-display font-extrabold text-sm text-zinc-900">Rekomendasi Aksi & Log Keputusan</h3>
+                        </div>
+
+                        <!-- Rekomendasi Nyata Personal -->
+                        <div id="end-recommendation-box" class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-zinc-800 leading-relaxed">
+                            <!-- Diisi dinamis -->
+                        </div>
+
+                        <!-- Accordion Log Keputusan Bulan 1-10 -->
+                        <details class="group border border-zinc-300 rounded-xl bg-[#faf7f2] overflow-hidden" open>
+                            <summary class="px-3 py-2.5 text-xs font-extrabold text-zinc-800 cursor-pointer flex items-center justify-between select-none">
+                                <span id="rep-timeline-lbl">Rincian Keputusan Bulan 1 – 10</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform group-open:rotate-180"></i>
+                            </summary>
+                            <div id="end-timeline-list" class="px-3 pb-3 pt-1 space-y-1.5 border-t border-zinc-200 text-[11px]">
+                                <!-- Diisi dinamis -->
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Tombol Main Lagi -->
+                    <button onclick="resetToMenu()" class="tactile-btn w-full py-3.5 rounded-2xl bg-zinc-900 hover:bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span id="btn-play-again">Main Lagi / Coba Profil Lain</span>
+                    </button>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- Footer Kredit Ringkas -->
+        <footer class="px-4 py-2.5 border-t border-zinc-300/80 text-center text-[10px] font-semibold text-zinc-500">
+            <span id="footer-note">Simulasi Literasi Keuangan • Formula 3x–12x Pengeluaran Wajib</span>
+        </footer>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: KARTU SITUASI NETRAL (TANPA BOCORAN LABEL)       -->
+    <!-- ========================================================= -->
+    <div id="modal-event" class="fixed inset-0 z-50 hidden bg-zinc-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-[#faf7f2] border-t-2 sm:border-2 border-zinc-900 rounded-t-3xl sm:rounded-3xl max-w-[480px] w-full p-5 shadow-2xl animate-card-tilt max-h-[92vh] overflow-y-auto">
+            <!-- Header Kartu -->
+            <div class="flex items-center justify-between mb-3">
+                <span id="ev-badge" class="px-2.5 py-1 rounded-md bg-zinc-900 text-amber-300 text-[10px] font-black uppercase tracking-wider">
+                    KARTU SITUASI
+                </span>
+                <span id="ev-month" class="font-mono-num text-xs font-extrabold text-zinc-600">Bulan 1/10</span>
+            </div>
+
+            <!-- Ilustrasi & Cerita Netral -->
+            <div class="tactile-card rounded-2xl p-3.5 mb-3.5 bg-white">
+                <div class="flex items-start gap-3">
+                    <div id="ev-emoji" class="w-16 h-16 rounded-2xl bg-[#f3efe6] border-2 border-zinc-800 shadow-[0_2px_0_#18181b] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                        <!-- Ilustrasi Isometric Diorama SVG dirender dinamis -->
+                    </div>
+                    <div>
+                        <h3 id="ev-title" class="font-display text-base font-black text-zinc-900 leading-snug mb-1">Judul Kejadian</h3>
+                        <p id="ev-desc" class="text-xs text-zinc-600 leading-relaxed">Deskripsi objektif kejadian...</p>
+                    </div>
+                </div>
+
+                <div id="ev-amount-box" class="mt-3 pt-2.5 border-t border-dashed border-zinc-300 flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold text-zinc-500 uppercase">Nominal Terkait:</span>
+                    <span id="ev-amount" class="font-mono-num text-base font-extrabold text-zinc-900">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- Pilihan Aksi -->
+            <div id="ev-options" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: EVALUASI COACH SETELAH KEPUTUSAN                 -->
+    <!-- ========================================================= -->
+    <div id="modal-feedback" class="fixed inset-0 z-50 hidden bg-zinc-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-zinc-900 rounded-3xl max-w-[440px] w-full p-5 shadow-2xl animate-card-deal text-center">
+            <div id="fb-icon" class="w-14 h-14 rounded-2xl bg-amber-100 border-2 border-zinc-900 text-3xl flex items-center justify-center mx-auto mb-3 shadow-[0_3px_0_#18181b]">
+                💡
+            </div>
+            <h4 id="fb-title" class="font-display text-lg font-black text-zinc-900 mb-2">Evaluasi Keputusan</h4>
+            
+            <!-- Pill perubahan 3 indikator -->
+            <div id="fb-deltas" class="flex flex-wrap items-center justify-center gap-1.5 mb-3"></div>
+
+            <p id="fb-text" class="text-xs text-zinc-700 leading-relaxed bg-[#faf7f2] p-3 rounded-xl border border-zinc-300 mb-4 text-left">
+                Penjelasan edukatif...
+            </p>
+            <button onclick="proceedNextMonth()" class="tactile-btn w-full py-3 rounded-xl bg-zinc-900 hover:bg-emerald-800 text-white font-extrabold text-sm">
+                <span id="btn-fb-next">Lanjut ke Bulan Berikutnya</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: PANDUAN PRINSIP KEUANGAN                         -->
+    <!-- ========================================================= -->
+    <div id="modal-rules" class="fixed inset-0 z-50 hidden bg-zinc-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#faf7f2] border-2 border-zinc-900 rounded-3xl max-w-[460px] w-full p-5 shadow-2xl animate-card-deal max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b-2 border-zinc-900">
+                <h3 id="rules-modal-title" class="font-display text-lg font-black text-zinc-900 flex items-center gap-2">
+                    <i class="fa-solid fa-compass text-emerald-700"></i> Prinsip Dana Darurat
+                </h3>
+                <button onclick="closeRulesModal()" class="w-8 h-8 rounded-lg bg-white border border-zinc-800 flex items-center justify-center text-zinc-800 font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="rules-modal-body" class="space-y-2.5 text-xs text-zinc-700 mb-4"></div>
+            <button id="btn-rules-close" onclick="closeRulesModal()" class="tactile-btn w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">
+                Mengerti, Lanjutkan!
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-amber-200 border border-zinc-700 px-4 py-2 rounded-full shadow-xl text-xs font-extrabold flex items-center gap-2 max-w-[92vw]">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+        <span id="toast-msg" class="truncate">Notifikasi</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. KAMUS BILINGUAL (INDONESIA & ENGLISH)
+        // ==========================================
+        const I18N = {
+            id: {
+                navTitle: "KETAHANAN FINANSIAL",
+                navSubtitle: "Master Arus Kas • 10 Bulan",
+                rulesBtn: "Prinsip",
+                introBadge: "Simulasi Arus Kas 10 Bulan",
+                introHeading: "Uji Ketahanan Finansial & Arus Kasmu!",
+                introDesc: "Atur arus kas bulanan, dana darurat, analisis kartu situasi secara kritis tanpa bocoran label, dan jaga keseimbangan antara kebijaksanaan dan level kebahagiaan",
+                introChooseLbl: "Pilih Skenario Kehidupan:",
+                introWinDesc: "Capai <strong>100% Target Dana Darurat</strong> di Bulan ke-10, Utang Paylater <strong>Rp 0</strong>, serta 3 indikator keseimbangan masing-masing <strong>&ge; 40%</strong>.",
+                introLoseDesc: "Kalah seketika jika <strong>Utang Paylater &gt; 2x Gaji</strong>, atau salah satu dari 3 indikator (<strong>Ketenangan, Kebahagiaan, Kebijaksanaan</strong>) menyentuh <strong>0%</strong>!",
+                salaryLbl: "Gaji Bersih",
+                expenseLbl: "Pengeluaran Wajib",
+                startEfLbl: "Modal Awal Darurat",
+                winTargetLbl: "Target 10 Bln",
+                playProfileBtn: "Mainkan Skenario Ini",
+                monthLbl: "BLN",
+                streakLbl: "STREAK",
+                restartBtn: "Ulang",
+                meterMental: "Ketenangan",
+                meterHappy: "Kebahagiaan",
+                meterWisdom: "Kebijaksanaan",
+                cardEf: "Dana Darurat Likuid (RDPU)",
+                targetLabel: "Target",
+                efYield: "Imbal hasil stabil +0.4%/bln • Cair instan",
+                cardLife: "Pos Hiburan",
+                cardLifeSub: "Dana konser/hobi",
+                cardRisk: "Volatil",
+                cardRiskSub: "Jual paksa -25%",
+                cardDebt: "Paylater",
+                debtLimitLbl: "Max",
+                cfIncome: "Gaji Masuk Bulan Ini:",
+                cfExpense: "− Kebutuhan Pokok Wajib:",
+                cfPool: "Sisa Gaji Siap Alokasi:",
+                debtWarn: "Utang Paylater berbunga <strong>15%/bulan</strong>! Lunasi segera pakai Sisa Gaji.",
+                payDebtBtn: "Lunasi Utang Sekarang",
+                sliderEf: "1. Dana Darurat Likuid",
+                sliderLife: "2. Pos Hiburan (Sinking Fund)",
+                sliderRisk: "3. Investasi Volatil (Saham/Kripto)",
+                remCashLbl: "4. Biaya Belum Terbudget (Kas Bebas)",
+                remCashSub: "Sisa alokasi yang belum ditempatkan",
+                execMonthBtn: "Kunci Alokasi & Tarik Kartu Bulan Ini",
+                logTitle: "Catatan Terkini",
+                evNeutralBadge: "KARTU SITUASI",
+                evNominalLbl: "Nominal Terkait:",
+                evBonusLbl: "Dana Masuk:",
+                fbNextBtn: "Lanjut ke Bulan Berikutnya",
+                rulesModalTitle: "Prinsip Ketahanan Finansial",
+                rulesCloseBtn: "Mengerti, Lanjutkan!",
+                footerNote: "Simulasi Literasi Keuangan • Formula 3x–12x Pengeluaran Wajib",
+                repSec1: "Ringkasan Skor & Kondisi Akhir",
+                repSec2: "Evaluasi Kepatuhan Prinsip Keuangan",
+                repSec3: "Rekomendasi Aksi & Log Keputusan",
+                repGoodHdr: "Poin Keberhasilan (Sesuai Prinsip)",
+                repBadHdr: "Poin Evaluasi & Pelanggaran Prinsip",
+                repTimelineLbl: "Rincian Keputusan Bulan 1 – 10",
+                endSumGoodLbl: "Apa yang Sudah Baik",
+                endSumImpLbl: "Apa yang Perlu Di-improve",
+                endGradeLbl: "GRADE",
+                endEfLbl: "Dana Darurat Likuid",
+                endDebtLbl: "Sisa Utang Paylater",
+                endMentalLbl: "Ketenangan",
+                endHappyLbl: "Kebahagiaan",
+                endWisdomLbl: "Kebijaksanaan",
+                playAgainBtn: "Main Lagi / Coba Profil Lain",
+                months: ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober"],
+                profiles: {
+                    single: { name: "Lajang / Pekerja Awal", level: "Level Pemula • Target 3x" },
+                    married: { name: "Menikah Tanpa Anak", level: "Level Menengah • Target 6x" },
+                    family: { name: "Keluarga + 2 Anak", level: "Level Ahli • Target 12x" }
+                },
+                rulesHtml: `
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1">
+                        <div class="font-extrabold text-emerald-950">1. Formula Target 3x – 12x Pengeluaran Wajib</div>
+                        <p>Lajang butuh minimal <strong>3x</strong> pengeluaran pokok bulanan, Menikah <strong>6x</strong>, dan Keluarga dengan 2 anak butuh <strong>12x</strong>.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-sky-50 border border-sky-300 space-y-1">
+                        <div class="font-extrabold text-sky-950">2. Pisahkan Dana Darurat vs Pos Hiburan</div>
+                        <p>Dana Darurat hanya untuk kondisi mendesak (medis, alat kerja utama, kerusakan rumah). Gunakan <strong>Pos Hiburan (Sinking Fund)</strong> untuk konser, gadget, dan liburan agar Kebahagiaan tetap terjaga tanpa merusak Kebijaksanaan.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+                        <div class="font-extrabold text-amber-950">3. Likuiditas & Jebakan Utang</div>
+                        <p>Aset volatil (saham/kripto) kena penalti cut-loss <strong>-25%</strong> jika dijual paksa saat darurat, sedangkan Paylater berbunga majemuk <strong>15%/bulan</strong>.</p>
+                    </div>
+                `
+            },
+            en: {
+                navTitle: "FINANCIAL RESILIENCE",
+                navSubtitle: "Cashflow Mastery • 10 Months",
+                rulesBtn: "Principles",
+                introBadge: "10-Month Cashflow Simulation",
+                introHeading: "Test Your Financial Resilience & Cashflow!",
+                introDesc: "Manage monthly cashflow, emergency funds, critically analyze unlabeled situation cards, and balance financial wisdom with happiness levels.",
+                introChooseLbl: "Choose Life Scenario:",
+                introWinDesc: "Reach <strong>100% Emergency Fund Target</strong> by Month 10, <strong>Rp 0</strong> Paylater debt, and keep all 3 balance meters <strong>&ge; 40%</strong>.",
+                introLoseDesc: "Instant Game Over if <strong>Paylater Debt &gt; 2x Salary</strong>, or any of the 3 meters (<strong>Peace, Happiness, Wisdom</strong>) hits <strong>0%</strong>!",
+                salaryLbl: "Net Salary",
+                expenseLbl: "Mandatory Needs",
+                startEfLbl: "Starting Reserve",
+                winTargetLbl: "10-Mo Target",
+                playProfileBtn: "Play This Scenario",
+                monthLbl: "MO",
+                streakLbl: "STREAK",
+                restartBtn: "Reset",
+                meterMental: "Peace",
+                meterHappy: "Happiness",
+                meterWisdom: "Wisdom",
+                cardEf: "Liquid Emergency Fund (MMF)",
+                targetLabel: "Target",
+                efYield: "Steady yield +0.4%/mo • Instant liquidity",
+                cardLife: "Lifestyle Fund",
+                cardLifeSub: "Concerts & hobbies",
+                cardRisk: "Volatile",
+                cardRiskSub: "Forced sale -25%",
+                cardDebt: "Paylater",
+                debtLimitLbl: "Max",
+                cfIncome: "Monthly Net Salary:",
+                cfExpense: "− Mandatory Living Costs:",
+                cfPool: "Disposable Cash to Allocate:",
+                debtWarn: "Paylater debt compounds at <strong>15%/month</strong>! Clear it with Disposable Cash.",
+                payDebtBtn: "Pay Off Debt Now",
+                sliderEf: "1. Liquid Emergency Fund",
+                sliderLife: "2. Lifestyle Sinking Fund",
+                sliderRisk: "3. Volatile Assets (Stocks/Crypto)",
+                remCashLbl: "4. Unbudgeted Cash (Free Reserve)",
+                remCashSub: "Remaining unallocated cashflow",
+                execMonthBtn: "Lock Allocation & Draw Monthly Card",
+                logTitle: "Recent Activity",
+                evNeutralBadge: "SITUATION CARD",
+                evNominalLbl: "Amount Involved:",
+                evBonusLbl: "Incoming Funds:",
+                fbNextBtn: "Continue to Next Month",
+                rulesModalTitle: "Financial Resilience Principles",
+                rulesCloseBtn: "Got It, Let's Play!",
+                footerNote: "Financial Literacy Simulation • 3x–12x Mandatory Expense Formula",
+                repSec1: "Score Summary & Final Standing",
+                repSec2: "Financial Principle Compliance Audit",
+                repSec3: "Actionable Recommendations & Decision Log",
+                repGoodHdr: "Strengths (Principle-Aligned)",
+                repBadHdr: "Areas to Improve & Principle Violations",
+                repTimelineLbl: "Month 1 – 10 Decision Breakdown",
+                endSumGoodLbl: "What Went Well",
+                endSumImpLbl: "What Needs Improvement",
+                endGradeLbl: "GRADE",
+                endEfLbl: "Liquid Emergency Fund",
+                endDebtLbl: "Remaining Paylater Debt",
+                endMentalLbl: "Peace",
+                endHappyLbl: "Happiness",
+                endWisdomLbl: "Wisdom",
+                playAgainBtn: "Play Again / Try Another Profile",
+                months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October"],
+                profiles: {
+                    single: { name: "Single / Early Career", level: "Starter • 3x Target" },
+                    married: { name: "Married (No Kids)", level: "Intermediate • 6x Target" },
+                    family: { name: "Family + 2 Kids", level: "Expert • 12x Target" }
+                },
+                rulesHtml: `
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1">
+                        <div class="font-extrabold text-emerald-950">1. The 3x – 12x Mandatory Expense Rule</div>
+                        <p>Singles need at least <strong>3x</strong> monthly essential expenses, Married couples <strong>6x</strong>, and Families with 2 kids <strong>12x</strong>.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-sky-50 border border-sky-300 space-y-1">
+                        <div class="font-extrabold text-sky-950">2. Separate Emergency Funds vs Lifestyle Funds</div>
+                        <p>Reserve Emergency Funds strictly for urgent needs (medical, primary work tools, home safety). Use your <strong>Lifestyle Sinking Fund</strong> for concerts, gadgets, and trips.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+                        <div class="font-extrabold text-amber-950">3. Liquidity & High-Interest Debt Traps</div>
+                        <p>Volatile assets (stocks/crypto) suffer a <strong>-25%</strong> forced-sale cut-loss in emergencies, while Paylater debt compounds at <strong>15%/month</strong>.</p>
+                    </div>
+                `
+            }
+        };
+
+        // ==========================================
+        // 2. ILUSTRASI ISOMETRIC DIORAMA SVG (PAPER-CUT & MATTE CLAY)
+        // ==========================================
+        function getDioramaSVG(key) {
+            const uid = 'clay_' + key + '_' + Math.floor(Math.random() * 100000);
+            const baseDefs = `
+                <defs>
+                    <filter id="${uid}" x="-15%" y="-15%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="2.2" stdDeviation="1.3" flood-color="#3f3a34" flood-opacity="0.24"/>
+                    </filter>
+                </defs>
+            `;
+            // Pedestal miniatur kayu ek & sage green dengan clean negative space
+            const woodPedestal = `
+                <g filter="url(#${uid})">
+                    <ellipse cx="32" cy="49" rx="22" ry="9" fill="#b89468" stroke="#44403c" stroke-width="0.9"/>
+                    <ellipse cx="32" cy="47" rx="22" ry="9" fill="#d8bc96" stroke="#44403c" stroke-width="0.9"/>
+                    <ellipse cx="32" cy="47" rx="17" ry="6.5" fill="#9ab595" opacity="0.65"/>
+                </g>
+            `;
+
+            const artMap = {
+                // PROFIL 1: Lajang / Pekerja Awal (Karakter orang seorang diri membawa tas kerja & kopi)
+                single: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <rect x="28.5" y="36" width="3" height="10" rx="1.4" fill="#44403c"/>
+                        <rect x="32.5" y="36" width="3" height="10" rx="1.4" fill="#44403c"/>
+                        <path d="M25,25 C25,22.5 39,22.5 39,25 L40,37 L24,37 Z" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.85"/>
+                        <circle cx="32" cy="17.5" r="5.2" fill="#ecc3a6" stroke="#3f3a34" stroke-width="0.85"/>
+                        <path d="M26.8,16.5 C27,11.5 37,11.5 37.2,16.5 C35,14.5 29,14.5 26.8,16.5 Z" fill="#3f3a34"/>
+                        <rect x="18" y="32" width="7.5" height="6" rx="1.5" fill="#b47b49" stroke="#3f3a34" stroke-width="0.8"/>
+                        <path d="M20.2,32 L20.2,30.3 L23.3,30.3 L23.3,32" fill="none" stroke="#3f3a34" stroke-width="0.8"/>
+                        <rect x="39.5" y="29" width="3.6" height="4.8" rx="0.8" fill="#faf7f2" stroke="#3f3a34" stroke-width="0.75"/>
+                        <rect x="39.2" y="28.4" width="4.2" height="1.2" rx="0.5" fill="#c87d55"/>
+                    </g>
+                `,
+                // PROFIL 2: Menikah Tanpa Anak (Sepasang suami istri berdiri berdampingan)
+                married: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <rect x="22.5" y="36" width="2.8" height="9.5" rx="1.2" fill="#44403c"/>
+                        <rect x="26" y="36" width="2.8" height="9.5" rx="1.2" fill="#44403c"/>
+                        <path d="M20,25.5 C20,23.5 31.5,23.5 31.5,25.5 L32,37 L19.5,37 Z" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.8"/>
+                        <circle cx="25.8" cy="18.5" r="4.6" fill="#ecc3a6" stroke="#3f3a34" stroke-width="0.8"/>
+                        <path d="M21.2,17.5 C21.5,13 30,13 30.4,17.5 Z" fill="#3f3a34"/>
+                        <rect x="35" y="36" width="2.8" height="9.5" rx="1.2" fill="#57534e"/>
+                        <rect x="38.5" y="36" width="2.8" height="9.5" rx="1.2" fill="#57534e"/>
+                        <path d="M32.5,26 C32.5,24 43.5,24 43.5,26 L44.5,37.5 L31.5,37.5 Z" fill="#d47a63" stroke="#3f3a34" stroke-width="0.8"/>
+                        <circle cx="38" cy="19" r="4.4" fill="#f1cbb0" stroke="#3f3a34" stroke-width="0.8"/>
+                        <path d="M33.4,19 C33.5,13.5 42.5,13.5 42.6,19 L43.2,23 L32.8,23 Z" fill="#5c4033"/>
+                        <polygon points="46,43 49.5,43 49,46.5 46.5,46.5" fill="#c87d55" stroke="#3f3a34" stroke-width="0.6"/>
+                        <circle cx="47.8" cy="41.2" r="2.3" fill="#7d9b76"/>
+                    </g>
+                `,
+                // PROFIL 3: Keluarga + 2 Anak
+                family: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <polygon points="24,22 32,15 40,22 40,33 24,33" fill="#faf7f2" stroke="#57534e" stroke-width="0.7" opacity="0.85"/>
+                        <polygon points="22.5,22.5 32,14 41.5,22.5" fill="none" stroke="#c87d55" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M16,27.5 C16,25.5 25,25.5 25,27.5 L25.5,41 L15.5,41 Z" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.8"/>
+                        <circle cx="20.5" cy="21.5" r="3.8" fill="#ecc3a6" stroke="#3f3a34" stroke-width="0.8"/>
+                        <path d="M39,28 C39,26 48,26 48,28 L48.5,41 L38.5,41 Z" fill="#d47a63" stroke="#3f3a34" stroke-width="0.8"/>
+                        <circle cx="43.5" cy="22" r="3.7" fill="#f1cbb0" stroke="#3f3a34" stroke-width="0.8"/>
+                        <path d="M25,35 C25,33.5 31,33.5 31,35 L31.5,44.5 L24.5,44.5 Z" fill="#e5b05c" stroke="#3f3a34" stroke-width="0.75"/>
+                        <circle cx="28" cy="30.5" r="3" fill="#ecc3a6" stroke="#3f3a34" stroke-width="0.75"/>
+                        <path d="M33,35.5 C33,34 39,34 39,35.5 L39.5,44.5 L32.5,44.5 Z" fill="#84a582" stroke="#3f3a34" stroke-width="0.75"/>
+                        <circle cx="36" cy="31" r="2.9" fill="#f1cbb0" stroke="#3f3a34" stroke-width="0.75"/>
+                    </g>
+                `,
+                // KARTU SITUASI 1: IGD Medis
+                igd_medis: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <polygon points="32,20 46,28 32,36 18,28" fill="#faf7f2" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="18,28 32,36 32,45 18,37" fill="#e7e5e4" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="32,36 46,28 46,37 32,45" fill="#84a582" stroke="#3f3a34" stroke-width="0.85"/>
+                        <rect x="30.2" y="24" width="3.6" height="8" rx="0.8" fill="#d47a63"/>
+                        <rect x="28" y="26.2" width="8" height="3.6" rx="0.8" fill="#d47a63"/>
+                    </g>
+                `,
+                // KARTU SITUASI 2: Sakit Gigi
+                sakit_gigi: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <path d="M24,22 C24,17 30,17 32,20 C34,17 40,17 40,22 C40,28 38,32 37.5,41 C37,43 34.5,43 34,39 L32,33 L30,39 C29.5,43 27,43 26.5,41 C26,32 24,28 24,22 Z" fill="#faf7f2" stroke="#3f3a34" stroke-width="0.9"/>
+                        <circle cx="42" cy="21" r="4.5" fill="#d47a63" stroke="#3f3a34" stroke-width="0.8"/>
+                        <line x1="42" y1="18.8" x2="42" y2="21.5" stroke="#faf7f2" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="42" cy="23.2" r="0.8" fill="#faf7f2"/>
+                    </g>
+                `,
+                // KARTU SITUASI 3: Laptop Kerja Rusak
+                alat_kerja: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <polygon points="20,36 34,29 46,35.5 32,42.5" fill="#d6d3d1" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="20,36 34,29 31,17 17,24" fill="#57534e" stroke="#292524" stroke-width="0.85"/>
+                        <polygon points="21.2,34.5 32.5,28.8 30,18.8 18.7,24.5" fill="#d47a63"/>
+                        <polyline points="24,22 26.5,26 24.5,29 27,32" fill="none" stroke="#faf7f2" stroke-width="1.2" stroke-linecap="round"/>
+                    </g>
+                `,
+                // KARTU SITUASI 4: Kendaraan Harian Turun Mesin
+                kendaraan_kerja: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <circle cx="23" cy="41" r="4.2" fill="#3f3a34"/>
+                        <circle cx="23" cy="41" r="1.8" fill="#d6d3d1"/>
+                        <circle cx="41" cy="34" r="4.2" fill="#3f3a34"/>
+                        <circle cx="41" cy="34" r="1.8" fill="#d6d3d1"/>
+                        <path d="M21,38 L37,31 L42,33 L26,41 Z" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="35,20 39.5,18.5 42,31 37.5,32.5" fill="#84a582" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="22,34 30,30.5 32,32.5 24,36" fill="#b47b49" stroke="#3f3a34" stroke-width="0.8"/>
+                        <circle cx="17" cy="35" r="2.2" fill="#e7e5e4" stroke="#78716c" stroke-width="0.6"/>
+                        <circle cx="14.5" cy="32" r="1.7" fill="#f5f5f4" stroke="#78716c" stroke-width="0.6"/>
+                    </g>
+                `,
+                // KARTU SITUASI 5: Atap Rumah Bocor
+                atap_bocor: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <polygon points="22,31 32,23 42,31 42,43 22,43" fill="#faf7f2" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="19.5,31.5 32,21 44.5,31.5 42,33.5 32,25 22,33.5" fill="#d47a63" stroke="#3f3a34" stroke-width="0.85"/>
+                        <path d="M25,16 C25,13.5 29,13 30.5,14.5 C32,12.5 36.5,13 37,15.5 C39,16 39,18.5 36.5,18.5 L25.5,18.5 C23.5,18.5 23.5,16 25,16 Z" fill="#cbd5e1" stroke="#475569" stroke-width="0.75"/>
+                        <line x1="28" y1="20" x2="27" y2="23" stroke="#3b82f6" stroke-width="1.3" stroke-linecap="round"/>
+                        <line x1="35" y1="20" x2="34" y2="23" stroke="#3b82f6" stroke-width="1.3" stroke-linecap="round"/>
+                    </g>
+                `,
+                // KARTU SITUASI 6: Pipa Air Utama Pecah (Tanpa nested filter agar rendering 100% stabil)
+                pipa_meledak: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <path d="M17,37 L32,37 L32,22" fill="none" stroke="#3f3a34" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M17,37 L32,37 L32,22" fill="none" stroke="#6d8f75" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="28.5" y="33.5" width="7" height="7" rx="1.5" fill="#d47a63" stroke="#3f3a34" stroke-width="0.9"/>
+                        <path d="M36,33 Q42,26 46,30" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M36,36 Q44,34 47,38" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="45" cy="26" r="1.4" fill="#38bdf8"/>
+                        <circle cx="48" cy="34" r="1.3" fill="#2563eb"/>
+                    </g>
+                `,
+                // KARTU SITUASI 7: Tiket Konser VIP
+                tiket_konser: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <g transform="rotate(-12 30 30)">
+                            <rect x="18" y="21" width="23" height="12" rx="2.2" fill="#f3c677" stroke="#3f3a34" stroke-width="0.9"/>
+                            <line x1="34" y1="21" x2="34" y2="33" stroke="#3f3a34" stroke-width="0.85" stroke-dasharray="1.5,1.5"/>
+                        </g>
+                        <g transform="rotate(8 34 33)">
+                            <rect x="22" y="26" width="23" height="12" rx="2.2" fill="#fde047" stroke="#3f3a34" stroke-width="0.9"/>
+                            <circle cx="28.5" cy="32" r="2.4" fill="#d47a63"/>
+                            <line x1="38" y1="26" x2="38" y2="38" stroke="#3f3a34" stroke-width="0.85" stroke-dasharray="1.5,1.5"/>
+                        </g>
+                    </g>
+                `,
+                // KARTU SITUASI 8: Promo Gadget
+                promo_gadget: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <rect x="24" y="17" width="14" height="25" rx="2.5" fill="#3f3a34" stroke="#1c1917" stroke-width="0.8"/>
+                        <rect x="25.5" y="19" width="11" height="20.5" rx="1.5" fill="#9ab595"/>
+                        <circle cx="40" cy="23" r="5.5" fill="#d47a63" stroke="#3f3a34" stroke-width="0.85"/>
+                        <text x="40" y="25" text-anchor="middle" fill="#faf7f2" font-size="6.5" font-weight="bold">%</text>
+                    </g>
+                `,
+                // KARTU SITUASI 9: Staycation & Liburan
+                staycation: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <rect x="21" y="24" width="15" height="19" rx="2.5" fill="#d47a63" stroke="#3f3a34" stroke-width="0.85"/>
+                        <path d="M25.5,24 L25.5,19.5 L31.5,19.5 L31.5,24" fill="none" stroke="#57534e" stroke-width="1.4"/>
+                        <line x1="25" y1="24" x2="25" y2="43" stroke="#b47b49" stroke-width="1.3"/>
+                        <line x1="32" y1="24" x2="32" y2="43" stroke="#b47b49" stroke-width="1.3"/>
+                        <path d="M41,43 Q40,34 41,28" fill="none" stroke="#8f6336" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M41,28 Q36,26 35,29 M41,28 Q46,26 47,29 M41,28 Q38,23 41,22 M41,28 Q44,23 45,25" fill="none" stroke="#6d8f75" stroke-width="1.8" stroke-linecap="round"/>
+                    </g>
+                `,
+                // KARTU SITUASI 10: Kondangan Sahabat
+                kondangan_sahabat: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <polygon points="32,22 44,28.5 32,35 20,28.5" fill="#faf7f2" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="20,28.5 32,35 32,44 20,37.5" fill="#e7e5e4" stroke="#3f3a34" stroke-width="0.85"/>
+                        <polygon points="32,35 44,28.5 44,37.5 32,44" fill="#d6d3d1" stroke="#3f3a34" stroke-width="0.85"/>
+                        <line x1="26" y1="25.2" x2="38" y2="31.8" stroke="#6d8f75" stroke-width="2.4"/>
+                        <line x1="38" y1="25.2" x2="26" y2="31.8" stroke="#6d8f75" stroke-width="2.4"/>
+                        <circle cx="32" cy="28.5" r="2.2" fill="#d47a63"/>
+                    </g>
+                `,
+                // KARTU SITUASI 11: Kursus Hobi / Gym
+                kursus_hobi: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <ellipse cx="24" cy="39" rx="4.5" ry="2.5" fill="#84a582" stroke="#3f3a34" stroke-width="0.8"/>
+                        <rect x="19.5" y="23" width="9" height="16" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.8"/>
+                        <ellipse cx="24" cy="23" rx="4.5" ry="2.2" fill="#9ab595" stroke="#3f3a34" stroke-width="0.8"/>
+                        <path d="M35,31 C35,27 41,27 41,31" fill="none" stroke="#3f3a34" stroke-width="2"/>
+                        <circle cx="38" cy="37" r="5.5" fill="#57534e" stroke="#292524" stroke-width="0.85"/>
+                    </g>
+                `,
+                // KARTU SITUASI 12: Bonus Kinerja
+                bonus_kinerja: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <ellipse cx="28" cy="40" rx="6" ry="3" fill="#d99b38" stroke="#3f3a34" stroke-width="0.8"/>
+                        <ellipse cx="28" cy="37" rx="6" ry="3" fill="#e5b05c" stroke="#3f3a34" stroke-width="0.8"/>
+                        <ellipse cx="28" cy="34" rx="6" ry="3" fill="#f3c677" stroke="#3f3a34" stroke-width="0.8"/>
+                        <ellipse cx="28" cy="31" rx="6" ry="3" fill="#fde047" stroke="#3f3a34" stroke-width="0.8"/>
+                        <path d="M38,42 L38,27" stroke="#6d8f75" stroke-width="2" stroke-linecap="round"/>
+                        <ellipse cx="34.5" cy="31" rx="3.5" ry="2" transform="rotate(-25 34.5 31)" fill="#84a582" stroke="#3f3a34" stroke-width="0.7"/>
+                        <ellipse cx="41.5" cy="28" rx="3.5" ry="2" transform="rotate(25 41.5 28)" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.7"/>
+                    </g>
+                `,
+                // KARTU SITUASI 13: Proyek Freelance / Side Hustle
+                side_hustle: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <rect x="20" y="25" width="24" height="16" rx="2.5" fill="#b47b49" stroke="#3f3a34" stroke-width="0.85"/>
+                        <path d="M27,25 L27,21.5 L37,21.5 L37,25" fill="none" stroke="#3f3a34" stroke-width="1.3"/>
+                        <rect x="20" y="31" width="24" height="2" fill="#8f6336"/>
+                        <circle cx="32" cy="32" r="2.2" fill="#fde047" stroke="#3f3a34" stroke-width="0.7"/>
+                    </g>
+                `,
+                // KARTU SITUASI 14: Cashback & Reimburse Pajak
+                cashback_pajak: `
+                    ${woodPedestal}
+                    <g filter="url(#${uid})">
+                        <polygon points="22,20 40,20 40,42 37,40 34,42 31,40 28,42 25,40 22,42" fill="#faf7f2" stroke="#3f3a34" stroke-width="0.85"/>
+                        <line x1="26" y1="26" x2="36" y2="26" stroke="#84a582" stroke-width="1.8" stroke-linecap="round"/>
+                        <line x1="26" y1="30" x2="34" y2="30" stroke="#a8a29e" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="37" cy="36" r="5" fill="#6d8f75" stroke="#3f3a34" stroke-width="0.8"/>
+                        <polyline points="34.8,36 36.4,37.6 39.4,34.4" fill="none" stroke="#faf7f2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                `
+            };
+
+            const resolvedKey = artMap[key] ? key : 'bonus_kinerja';
+            return `<svg viewBox="0 0 64 64" width="64" height="64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">${baseDefs}${artMap[resolvedKey]}</svg>`;
+        }
+
+        // ==========================================
+        // 3. DATA 3 PROFIL KEHIDUPAN (10 BULAN)
+        // ==========================================
+        const PROFILES_DATA = {
+            single: {
+                artKey: "single",
+                income: 8000000,
+                expense: 4500000,
+                multiplier: 3,
+                startEF: 4000000,
+                accentText: "text-emerald-800",
+                accentBg: "bg-emerald-800"
+            },
+            married: {
+                artKey: "married",
+                income: 14000000,
+                expense: 8000000,
+                multiplier: 6,
+                startEF: 16000000,
+                accentText: "text-sky-800",
+                accentBg: "bg-sky-800"
+            },
+            family: {
+                artKey: "family",
+                income: 20000000,
+                expense: 12000000,
+                multiplier: 12,
+                startEF: 48000000,
+                accentText: "text-amber-800",
+                accentBg: "bg-amber-800"
+            }
+        };
+
+        // ==========================================
+        // 3. KARTU SITUASI NETRAL (15 KARTU TANPA BOCORAN)
+        // ==========================================
+        const EVENTS = [
+            {
+                id: "igd_medis",
+                category: "crisis",
+                emoji: "🏥",
+                costRatio: 0.7,
+                idText: {
+                    title: "Tindakan Medis & Obat Khusus di IGD",
+                    desc: "Anggota keluarga harus masuk IGD tengah malam dan membutuhkan tindakan medis serta obat khusus di luar plafon asuransi kesehatan.",
+                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Kesehatan dan keselamatan jiwa adalah prioritas mutlak. Dana Darurat Likuid menyelamatkanmu tanpa utang!",
+                    badCoach: "KURANG BIJAK: Mengabaikan darurat medis atau memakai Paylater berbunga 15%/bulan membahayakan kesehatan dan arus kasmu."
+                },
+                enText: {
+                    title: "Emergency Room Treatment & Medication",
+                    desc: "A family member was rushed to the ER at midnight requiring urgent treatment and specialized medication beyond insurance coverage.",
+                    goodCoach: "WISE DECISION (TRUE EMERGENCY): Health and safety come first. Your Liquid Emergency Fund covered it without debt!",
+                    badCoach: "UNWISE CHOICE: Delaying emergency medical care or taking 15%/month Paylater debt harms both health and cash flow."
+                }
+            },
+            {
+                id: "sakit_gigi",
+                category: "crisis",
+                emoji: "🦷",
+                costRatio: 0.5,
+                idText: {
+                    title: "Perawatan Saluran Akar Gigi Akut",
+                    desc: "Sakit gigi hebat tiba-tiba menyerang hingga tidak bisa tidur dan bekerja. Dokter gigi menyarankan tindakan perawatan saluran akar segera.",
+                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Tindakan medis mendesak yang mengganggu produktivitas kerja termasuk kebutuhan darurat yang sah.",
+                    badCoach: "KURANG BIJAK: Menahan nyeri medis akut atau berutang berbunga tinggi tidak bijak saat Dana Darurat seharusnya menjadi penopang."
+                },
+                enText: {
+                    title: "Acute Dental Root Canal Procedure",
+                    desc: "Severe toothache struck suddenly, preventing sleep and work. The dentist recommends an immediate root canal procedure.",
+                    goodCoach: "WISE DECISION (TRUE EMERGENCY): Urgent medical care affecting daily work ability is a valid emergency expense.",
+                    badCoach: "UNWISE CHOICE: Enduring acute medical pain or taking high-interest debt isn't wise when an Emergency Fund exists for this."
+                }
+            },
+            {
+                id: "alat_kerja",
+                category: "crisis",
+                emoji: "💻",
+                costRatio: 0.65,
+                idText: {
+                    title: "Laptop Utama Pekerjaan Mati Total",
+                    desc: "Laptop satu-satunya yang kamu gunakan untuk bekerja dan mencari nafkah mengalami kerusakan motherboard mendadak dan harus segera diganti komponennya.",
+                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Alat utama pencari nafkah yang rusak mendadak layak dibiayai menggunakan Dana Darurat.",
+                    badCoach: "KURANG BIJAK: Menunda perbaikan alat kerja utama mengancam kelancaran penghasilan bulananmu."
+                },
+                enText: {
+                    title: "Primary Work Laptop Motherboard Failure",
+                    desc: "The sole laptop you rely on to earn a living suffered a sudden motherboard failure and needs immediate component replacement.",
+                    goodCoach: "WISE DECISION (TRUE EMERGENCY): Repairing an essential income-generating tool is a textbook use of your Emergency Fund.",
+                    badCoach: "UNWISE CHOICE: Delaying repairs on your primary work tool threatens your monthly income stream."
+                }
+            },
+            {
+                id: "kendaraan_kerja",
+                category: "crisis",
+                emoji: "🛵",
+                costRatio: 0.55,
+                idText: {
+                    title: "Kendaraan Harian Turun Mesin Mendadak",
+                    desc: "Motor atau mobil utama yang kamu pakai berangkat kerja setiap hari mogok total di jalan dan membutuhkan servis turun mesin agar bisa beroperasi kembali.",
+                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Transportasi utama untuk mencari nafkah yang rusak tak terduga merupakan pengeluaran darurat valid.",
+                    badCoach: "KURANG BIJAK: Membiarkan transportasi utama lumpuh atau memakai Paylater berbunga 15% memperberat beban finansialmu."
+                },
+                enText: {
+                    title: "Daily Commute Vehicle Engine Breakdown",
+                    desc: "The primary scooter or car you use to commute to work broke down completely and requires major engine repair to run again.",
+                    goodCoach: "WISE DECISION (TRUE EMERGENCY): Unexpected repairs on your primary work commute vehicle qualify as a true emergency.",
+                    badCoach: "UNWISE CHOICE: Leaving your main commute vehicle inoperable or taking 15% Paylater debt adds unnecessary strain."
+                }
+            },
+            {
+                id: "atap_bocor",
+                category: "crisis",
+                emoji: "⛈️",
+                costRatio: 0.65,
+                idText: {
+                    title: "Atap Rumah Jebol & Korsleting Listrik",
+                    desc: "Hujan badai merusak atap rumah dan memicu korsleting instalasi listrik. Perbaikan harus segera dilakukan demi keamanan penghuni rumah.",
+                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Keamanan tempat tinggal utama adalah kebutuhan dasar yang masuk kriteria Dana Darurat.",
+                    badCoach: "KURANG BIJAK: Kerusakan rumah tak terduga membuktikan pentingnya memiliki Dana Darurat Likuid yang siap dicairkan kapan saja."
+                },
+                enText: {
+                    title: "Roof Collapse & Electrical Short Circuit",
+                    desc: "A severe storm damaged your roof and caused an electrical short circuit. Immediate repairs are required for household safety.",
+                    goodCoach: "WISE DECISION (TRUE EMERGENCY): Protecting primary shelter safety is a textbook Emergency Fund priority.",
+                    badCoach: "UNWISE CHOICE: Unexpected home hazards show why liquid reserves are vital compared to high-interest debt."
+                }
+            },
+            {
+                id: "pipa_meledak",
+                category: "crisis",
+                emoji: "🚰",
+                costRatio: 0.45,
+                idText: {
+                    title: "Pipa Air Utama Pecah & Pompa Terbakar",
+                    desc: "Saluran pipa air bersih di rumah pecah dan membuat pompa air terbakar. Tanpa perbaikan hari ini, seluruh rumah tidak memiliki pasokan air bersih.",
+                    goodCoach: "KEPUTUSAN BIJAK (DARURAT NYATA): Sanitasi dan air bersih adalah kebutuhan pokok mendesak yang tepat dibiayai Dana Darurat.",
+                    badCoach: "KURANG BIJAK: Mengabaikan kerusakan utilitas dasar rumah tangga berdampak langsung pada kesehatan dan ketenangan pikiran."
+                },
+                enText: {
+                    title: "Main Water Pipe Burst & Pump Burnout",
+                    desc: "Your home's main water pipe burst and burned out the water pump. Without immediate repair, the entire household has zero clean water.",
+                    goodCoach: "WISE DECISION (TRUE EMERGENCY): Clean water and sanitation are essential urgent needs properly covered by Emergency Funds.",
+                    badCoach: "UNWISE CHOICE: Neglecting critical household utility failures directly harms health and peace of mind."
+                }
+            },
+            {
+                id: "tiket_konser",
+                category: "lifestyle",
+                emoji: "🎟️",
+                costRatio: 0.45,
+                idText: {
+                    title: "Tiket Konser VIP Musisi Favorit",
+                    desc: "Musisi yang sudah bertahun-tahun kamu nantikan menggelar konser akhir pekan ini. Sahabat-sahabatmu mengajak membeli tiket bersama.",
+                    goodCoach: "KEPUTUSAN SEIMBANG: Kamu memprioritaskan kebutuhan dan menjaga keutuhan Dana Darurat! Kebijaksanaan Finansial meningkat.",
+                    badCoach: "KEBAHAGIAAN NAIK (+15%), TAPI KURANG BIJAK (-20%): Konser memang menyenangkan, tetapi hiburan seharusnya diambil dari Pos Hiburan (Sinking Fund), bukan Dana Darurat!"
+                },
+                enText: {
+                    title: "VIP Concert Tickets for Favorite Artist",
+                    desc: "An artist you've waited years to see is performing live this weekend, and your close friends invite you to buy tickets together.",
+                    goodCoach: "BALANCED CHOICE: You prioritized needs and kept your Emergency Fund intact! Financial Wisdom increased.",
+                    badCoach: "HAPPINESS UP (+15%), BUT UNWISE (-20%): Concerts are great, yet leisure should come from your Lifestyle Sinking Fund, not your Emergency Fund!"
+                }
+            },
+            {
+                id: "promo_gadget",
+                category: "lifestyle",
+                emoji: "📱",
+                costRatio: 0.55,
+                idText: {
+                    title: "Promo Flash Sale HP Seri Terbaru",
+                    desc: "HP lamamu masih berfungsi normal untuk komunikasi dan pekerjaan, namun toko resmi memberikan potongan harga terbatas untuk seri terbaru.",
+                    goodCoach: "KEPUTUSAN SEIMBANG: Menahan diri dari upgrade konsumtif menjaga benteng Dana Darurat tetap kokoh!",
+                    badCoach: "KEBAHAGIAAN NAIK (+15%), TAPI KURANG BIJAK (-20%): Gadget baru memang meningkatkan kebahagiaan, namun membobol Dana Darurat untuk keinginan non-darurat melanggar prinsip keuangan."
+                },
+                enText: {
+                    title: "Flash Sale Promo for Latest Smartphone",
+                    desc: "Your current phone still works fine for daily work, but an official store offers a limited-time discount on the newest flagship model.",
+                    goodCoach: "BALANCED CHOICE: Resisting impulsive upgrades keeps your Emergency Fund fortress strong!",
+                    badCoach: "HAPPINESS UP (+15%), BUT UNWISE (-20%): New gadgets boost happiness, but using Emergency Funds for non-urgent wants violates financial principles."
+                }
+            },
+            {
+                id: "staycation",
+                category: "lifestyle",
+                emoji: "✈️",
+                costRatio: 0.45,
+                idText: {
+                    title: "Ajakan Staycation & Liburan Akhir Pekan",
+                    desc: "Setelah bekerja padat beberapa bulan terakhir, lingkaran pertemananmu mengajak liburan singkat ke luar kota dengan paket menginap akhir pekan.",
+                    goodCoach: "KEPUTUSAN BIJAK: Liburan paling nikmat jika dibiayai dari Pos Hiburan atau Kas Bebas tanpa mengorbankan Dana Darurat!",
+                    badCoach: "KEBAHAGIAAN NAIK (+15%), TAPI KURANG BIJAK (-20%): Liburan menyegarkan pikiran, tetapi memakai Dana Darurat untuk staycation membuatmu rentan saat krisis nyata."
+                },
+                enText: {
+                    title: "Weekend Staycation & Getaway Invitation",
+                    desc: "After working hard for months, your friends invite you on a short out-of-town trip with a weekend staycation deal.",
+                    goodCoach: "WISE CHOICE: Vacations are best enjoyed using your Lifestyle Fund or Free Cash without touching emergency reserves!",
+                    badCoach: "HAPPINESS UP (+15%), BUT UNWISE (-20%): Trips refresh the mind, but draining your Emergency Fund for leisure leaves you exposed to real crises."
+                }
+            },
+            {
+                id: "kondangan_sahabat",
+                category: "lifestyle",
+                emoji: "💌",
+                costRatio: 0.40,
+                idText: {
+                    title: "Pernikahan Sahabat Dekat di Luar Kota",
+                    desc: "Sahabat baikmu menikah bulan ini di kota tetangga. Kamu ingin hadir memberikan kado terbaik sekaligus menanggung akomodasi perjalanan pulang-pergi.",
+                    goodCoach: "KEPUTUSAN BIJAK: Acara sosial penting tetap bisa dihadiri dengan nyaman menggunakan Pos Hiburan/Kas Bebas tanpa mengganggu Dana Darurat!",
+                    badCoach: "KEBAHAGIAAN NAIK (+15%), TAPI KURANG BIJAK (-20%): Menghadiri pernikahan sahabat membawa kebahagiaan, tetapi pengeluaran sosial terencana bukan alasan untuk membobol Dana Darurat."
+                },
+                enText: {
+                    title: "Best Friend's Out-of-Town Wedding",
+                    desc: "Your close friend is getting married in a neighboring city this month. You want to attend, give a generous gift, and cover round-trip travel.",
+                    goodCoach: "WISE CHOICE: Important social milestones are best funded via your Lifestyle Fund/Free Cash without raiding Emergency Funds!",
+                    badCoach: "HAPPINESS UP (+15%), BUT UNWISE (-20%): Attending a friend's wedding brings joy, but planned social events aren't an emergency."
+                }
+            },
+            {
+                id: "kursus_hobi",
+                category: "lifestyle",
+                emoji: "🎸",
+                costRatio: 0.35,
+                idText: {
+                    title: "Paket Membership Gym & Kelas Hobi",
+                    desc: "Studio kebugaran dan kelas hobi favoritmu membuka promo paket 6 bulan dengan harga miring yang hanya berlaku hari ini.",
+                    goodCoach: "KEPUTUSAN BIJAK: Investasi hobi dan gaya hidup sehat jauh lebih tenang saat diambil dari Pos Hiburan atau Kas Bebas!",
+                    badCoach: "KEBAHAGIAAN NAIK (+15%), TAPI KURANG BIJAK (-20%): Membership gym bermanfaat, tetapi Dana Darurat hanya boleh dipakai untuk kondisi darurat tak terduga."
+                },
+                enText: {
+                    title: "Gym Membership & Hobby Class Bundle",
+                    desc: "Your favorite fitness studio and hobby club launched a discounted 6-month membership bundle valid today only.",
+                    goodCoach: "WISE CHOICE: Fitness and hobby spending feels much better when paid from your Lifestyle Fund or Free Cash!",
+                    badCoach: "HAPPINESS UP (+15%), BUT UNWISE (-20%): Gym memberships are great, yet Emergency Funds are strictly for unforeseen crises."
+                }
+            },
+            {
+                id: "bonus_kinerja",
+                category: "bonus",
+                emoji: "🎁",
+                costRatio: 0.8,
+                idText: {
+                    title: "Pencairan Bonus Proyek & Kinerja",
+                    desc: "Perusahaan mencairkan insentif tambahan atas pencapaian target tim bulan ini di luar gaji pokok rutinmu.",
+                    goodCoach: "STRATEGI SEIMBANG: Menyimpan 80% bonus ke Dana Darurat dan 20% ke Pos Hiburan mempercepat target sekaligus menjaga kebahagiaan!",
+                    badCoach: "KURANG OPTIMAL: Menghabiskan seluruh bonus meningkatkan kebahagiaan sesaat, tetapi melewatkan peluang memperkuat keamanan finansial."
+                },
+                enText: {
+                    title: "Project & Performance Bonus Payout",
+                    desc: "Your company disbursed an extra performance incentive this month on top of your regular monthly salary.",
+                    goodCoach: "BALANCED STRATEGY: Saving 80% to your Emergency Fund and 20% to your Lifestyle Fund accelerates security while rewarding yourself!",
+                    badCoach: "SUBOPTIMAL CHOICE: Spending the entire bonus boosts short-term happiness, but misses a prime opportunity to strengthen your safety net."
+                }
+            },
+            {
+                id: "side_hustle",
+                category: "bonus",
+                emoji: "🚀",
+                costRatio: 0.65,
+                idText: {
+                    title: "Honor Proyek Freelance Akhir Pekan",
+                    desc: "Klien lama menghubungimu untuk membantu proyek konsultasi singkat akhir pekan dan langsung mentransfer honornya hari ini.",
+                    goodCoach: "STRATEGI SEIMBANG: Mengalokasikan mayoritas penghasilan tambahan ke Dana Darurat sambil menyisihkan 20% untuk self-reward sangat berkelanjutan!",
+                    badCoach: "KURANG OPTIMAL: Penghasilan tambahan langsung habis untuk konsumsi tanpa memperkuat banteng Dana Darurat."
+                },
+                enText: {
+                    title: "Weekend Freelance Consulting Payout",
+                    desc: "A former client hired you for a quick weekend consulting gig and transferred the honorarium directly today.",
+                    goodCoach: "BALANCED STRATEGY: Channeling most side-hustle income into Emergency Funds while keeping 20% for self-reward is sustainable!",
+                    badCoach: "SUBOPTIMAL CHOICE: Spending extra side income immediately misses a great boost to your Emergency Fund fortress."
+                }
+            },
+            {
+                id: "cashback_pajak",
+                category: "bonus",
+                emoji: "🧾",
+                costRatio: 0.6,
+                idText: {
+                    title: "Pengembalian Kelebihan Potongan & Klaim",
+                    desc: "Kamu menerima dana pengembalian administrasi dan klaim reimburse kantor dari pengeluaran bulan-bulan sebelumnya.",
+                    goodCoach: "STRATEGI SEIMBANG: Memasukkan dana tak terduga ini ke Dana Darurat Likuid dan Pos Hiburan membuat target 10 bulan jauh lebih ringan!",
+                    badCoach: "KURANG OPTIMAL: Menganggap dana reimburse sebagai 'uang kaget' untuk belanja impulsif menghambat target keamananmu."
+                },
+                enText: {
+                    title: "Tax Overpayment & Expense Reimbursement",
+                    desc: "You received a lump-sum administrative refund and work expense reimbursement from earlier months.",
+                    goodCoach: "BALANCED STRATEGY: Routing unexpected refunds into your Liquid Emergency Fund and Lifestyle Fund makes your 10-month goal much easier!",
+                    badCoach: "SUBOPTIMAL CHOICE: Treating reimbursements as 'free money' for impulse shopping slows down your safety net progress."
+                }
+            }
+        ];
+
+        // ==========================================
+        // 4. STATE PERMAINAN (10 BULAN - TANPA POTONG GAJI)
+        // ==========================================
+        const TOTAL_MONTHS = 10;
+
+        let game = {
+            lang: 'id',
+            screen: 'intro',
+            profileKey: 'single',
+            month: 1,
+            efLiquid: 0,
+            lifeFund: 0,
+            cashFree: 0,
+            riskAsset: 0,
+            debt: 0,
+            mental: 80,
+            happiness: 75,
+            wisdom: 70,
+            streak: 0,
+            milestone50Hit: false,
+            milestone100Hit: false,
+            soundOn: true,
+            usedEvents: [],
+            currentEvent: null,
+            currentEventAmt: 0,
+            allocEF: 0,
+            allocLife: 0,
+            allocRisk: 0,
+            auditLog: [],       // { month, isGood, idTitle, enTitle, idDesc, enDesc }
+            timelineLog: [],    // { month, idSummary, enSummary, status }
+            endState: null
+        };
+
+        // ==========================================
+        // 5. WEB AUDIO API (SOUND EFFECTS)
+        // ==========================================
+        let audioCtx = null;
+        function playTone(type) {
+            if (!game.soundOn) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'coin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987.77, now);
+                    osc.frequency.setValueAtTime(1318.51, now + 0.07);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'alarm') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.linearRampToValueAtTime(200, now + 0.25);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                } else if (type === 'lose') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(250, now);
+                    osc.frequency.linearRampToValueAtTime(125, now + 0.5);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(620, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                }
+            } catch (e) {}
+        }
+
+        function triggerShake() {
+            const shell = document.getElementById('app-shell');
+            shell.classList.remove('animate-shake');
+            void shell.offsetWidth;
+            shell.classList.add('animate-shake');
+        }
+
+        function spawnFloatingDelta(containerId, text, isPositive = true) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            const badge = document.createElement('div');
+            badge.className = `pointer-events-none absolute -top-2 left-1/2 z-20 px-2 py-0.5 rounded-full text-[10px] font-mono-num font-black shadow-md border animate-float-delta whitespace-nowrap ${
+                isPositive
+                    ? 'bg-emerald-700 text-amber-200 border-zinc-900'
+                    : 'bg-rose-700 text-white border-zinc-900'
+            }`;
+            badge.textContent = text;
+            box.appendChild(badge);
+            setTimeout(() => badge.remove(), 1400);
+        }
+
+        function toggleSound() {
+            game.soundOn = !game.soundOn;
+            const icon = document.getElementById('soundIcon');
+            icon.className = game.soundOn ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs text-rose-600';
+            showToast(game.lang === 'id'
+                ? (game.soundOn ? "Efek suara aktif" : "Efek suara nonaktif")
+                : (game.soundOn ? "Sound effects on" : "Sound effects muted"));
+        }
+
+        // ==========================================
+        // 6. BILINGUAL UI & RENDERING
+        // ==========================================
+        function toggleLanguage() {
+            playTone('click');
+            game.lang = game.lang === 'id' ? 'en' : 'id';
+            applyLanguageUI();
+            showToast(game.lang === 'id' ? "Bahasa: Indonesia 🇮🇩" : "Language: English 🇬🇧");
+        }
+
+        function applyLanguageUI() {
+            const t = I18N[game.lang];
+            document.documentElement.lang = game.lang;
+
+            document.getElementById('lang-flag').textContent = game.lang === 'id' ? '🇮🇩' : '🇬🇧';
+            document.getElementById('lang-code').textContent = game.lang.toUpperCase();
+            document.getElementById('nav-title').textContent = t.navTitle;
+            document.getElementById('nav-subtitle').textContent = t.navSubtitle;
+            document.getElementById('btn-rules-text').textContent = t.rulesBtn;
+
+            // Intro
+            document.getElementById('intro-badge').textContent = t.introBadge;
+            document.getElementById('intro-heading').textContent = t.introHeading;
+            document.getElementById('intro-desc').innerHTML = t.introDesc;
+            document.getElementById('intro-choose-lbl').innerHTML = `<i class="fa-solid fa-id-card-clip text-zinc-700"></i> ${t.introChooseLbl}`;
+            document.getElementById('intro-win-desc').innerHTML = t.introWinDesc;
+            document.getElementById('intro-lose-desc').innerHTML = t.introLoseDesc;
+            renderProfileCards();
+
+            // Game HUD
+            document.getElementById('ui-month-label').textContent = t.monthLbl;
+            document.getElementById('ui-streak-lbl').textContent = t.streakLbl;
+            document.getElementById('txt-restart').textContent = t.restartBtn;
+            document.getElementById('lbl-meter-mental').textContent = t.meterMental;
+            document.getElementById('lbl-meter-happy').textContent = t.meterHappy;
+            document.getElementById('lbl-meter-wisdom').textContent = t.meterWisdom;
+
+            document.getElementById('lbl-card-ef').innerHTML = `<i class="fa-solid fa-shield-halved text-emerald-700"></i> ${t.cardEf}`;
+            document.getElementById('lbl-ef-target').textContent = t.targetLabel;
+            document.getElementById('lbl-ef-yield').textContent = t.efYield;
+            document.getElementById('lbl-card-life').textContent = t.cardLife;
+            document.getElementById('lbl-card-life-sub').textContent = t.cardLifeSub;
+            document.getElementById('lbl-card-risk').textContent = t.cardRisk;
+            document.getElementById('lbl-card-risk-sub').textContent = t.cardRiskSub;
+            document.getElementById('lbl-card-debt').textContent = t.cardDebt;
+            document.getElementById('lbl-debt-limit').textContent = t.debtLimitLbl;
+
+            document.getElementById('lbl-cf-income').textContent = t.cfIncome;
+            document.getElementById('lbl-cf-expense').textContent = t.cfExpense;
+            document.getElementById('lbl-cf-pool').textContent = t.cfPool;
+            document.getElementById('txt-debt-warning').innerHTML = t.debtWarn;
+            document.getElementById('btn-pay-debt').textContent = t.payDebtBtn;
+
+            document.getElementById('lbl-slider-ef').textContent = t.sliderEf;
+            document.getElementById('lbl-slider-life').textContent = t.sliderLife;
+            document.getElementById('lbl-slider-risk').textContent = t.sliderRisk;
+            document.getElementById('lbl-rem-cash').textContent = t.remCashLbl;
+            document.getElementById('lbl-rem-cash-sub').textContent = t.remCashSub;
+            document.getElementById('btn-exec-month').textContent = t.execMonthBtn;
+            document.getElementById('lbl-log-title').innerHTML = `<i class="fa-solid fa-scroll"></i> ${t.logTitle}`;
+
+            // Modals & Footer
+            document.getElementById('rules-modal-title').innerHTML = `<i class="fa-solid fa-compass text-emerald-700"></i> ${t.rulesModalTitle}`;
+            document.getElementById('rules-modal-body').innerHTML = t.rulesHtml;
+            document.getElementById('btn-rules-close').textContent = t.rulesCloseBtn;
+            document.getElementById('btn-fb-next').textContent = t.fbNextBtn;
+            document.getElementById('footer-note').textContent = t.footerNote;
+
+            // End Report Headers
+            document.getElementById('rep-sec1-title').textContent = t.repSec1;
+            document.getElementById('rep-sec2-title').textContent = t.repSec2;
+            document.getElementById('rep-sec3-title').textContent = t.repSec3;
+            document.getElementById('rep-good-header').innerHTML = `<i class="fa-solid fa-circle-check"></i> ${t.repGoodHdr}`;
+            document.getElementById('rep-bad-header').innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${t.repBadHdr}`;
+            document.getElementById('rep-timeline-lbl').textContent = t.repTimelineLbl;
+            document.getElementById('end-sum-good-lbl').innerHTML = `<i class="fa-solid fa-thumbs-up"></i> ${t.endSumGoodLbl}`;
+            document.getElementById('end-sum-imp-lbl').innerHTML = `<i class="fa-solid fa-wrench"></i> ${t.endSumImpLbl}`;
+            document.getElementById('end-grade-lbl').textContent = t.endGradeLbl;
+            document.getElementById('end-lbl-ef').textContent = t.endEfLbl;
+            document.getElementById('end-lbl-debt').textContent = t.endDebtLbl;
+            document.getElementById('end-lbl-mental').textContent = t.endMentalLbl;
+            document.getElementById('end-lbl-happy').textContent = t.endHappyLbl;
+            document.getElementById('end-lbl-wisdom').textContent = t.endWisdomLbl;
+            document.getElementById('btn-play-again').textContent = t.playAgainBtn;
+
+            if (game.screen === 'game') {
+                refreshHUD();
+                if (!document.getElementById('modal-event').classList.contains('hidden') && game.currentEvent) {
+                    renderEventModalContent();
+                }
+            } else if (game.screen === 'end' && game.endState) {
+                renderEndScreen();
+            }
+        }
+
+        function renderProfileCards() {
+            const t = I18N[game.lang];
+            const container = document.getElementById('profile-cards-container');
+            container.innerHTML = '';
+
+            ['single', 'married', 'family'].forEach(key => {
+                const p = PROFILES_DATA[key];
+                const pt = t.profiles[key];
+                const freeCF = p.income - p.expense;
+                const targetEF = p.expense * p.multiplier;
+
+                const card = document.createElement('div');
+                card.onclick = () => startGame(key);
+                card.className = "tactile-card tactile-card-interactive rounded-2xl p-3.5 cursor-pointer bg-white";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-14 h-14 rounded-2xl bg-[#f3efe6] border-2 border-zinc-800 shadow-[0_2px_0_#18181b] flex items-center justify-center shrink-0 overflow-hidden p-0.5">
+                                ${getDioramaSVG(p.artKey)}
+                            </div>
+                            <div>
+                                <h3 class="font-display text-base font-black text-zinc-900 leading-tight">${pt.name}</h3>
+                                <span class="text-[11px] font-bold ${p.accentText}">${pt.level}</span>
+                            </div>
+                        </div>
+                        <span class="${p.accentBg} text-amber-200 font-mono-num text-[10px] font-extrabold px-2 py-1 rounded-md">
+                            ${p.multiplier}x
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px] bg-[#faf7f2] p-2.5 rounded-xl border border-zinc-300 mb-3">
+                        <div>
+                            <span class="text-zinc-500 block text-[10px]">${t.salaryLbl}</span>
+                            <span class="font-mono-num font-bold text-zinc-900">${rp(p.income)}</span>
+                        </div>
+                        <div>
+                            <span class="text-zinc-500 block text-[10px]">${t.expenseLbl}</span>
+                            <span class="font-mono-num font-bold text-rose-700">${rp(p.expense)}</span>
+                        </div>
+                        <div>
+                            <span class="text-zinc-500 block text-[10px]">${t.startEfLbl}</span>
+                            <span class="font-mono-num font-bold text-emerald-800">${rp(p.startEF)}</span>
+                        </div>
+                        <div>
+                            <span class="text-zinc-500 block text-[10px]">${t.winTargetLbl}</span>
+                            <span class="font-mono-num font-extrabold ${p.accentText}">${rp(targetEF)}</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full py-2 rounded-xl bg-zinc-900 text-amber-200 font-extrabold text-xs text-center flex items-center justify-center gap-1.5">
+                        <span>${t.playProfileBtn}</span>
+                        <i class="fa-solid fa-play text-[10px]"></i>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 7. UTILITAS FORMAT & LOG
+        // ==========================================
+        function rp(val) {
+            return "Rp " + Math.round(val).toLocaleString("id-ID");
+        }
+
+        function showToast(msg, isDanger = false) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').className = isDanger
+                ? 'fa-solid fa-triangle-exclamation text-rose-400 shrink-0'
+                : 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+            t.classList.remove('hidden');
+            clearTimeout(window._toastT);
+            window._toastT = setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        function pushLog(idMsg, enMsg, color = "text-zinc-700") {
+            const box = document.getElementById('game-log');
+            const row = document.createElement('div');
+            row.className = `flex items-start gap-1.5 ${color} border-b border-zinc-200/80 pb-1`;
+            const prefix = game.lang === 'id' ? `[Bln ${game.month}]` : `[Mo ${game.month}]`;
+            const text = game.lang === 'id' ? idMsg : enMsg;
+            row.innerHTML = `<span class="font-mono-num font-extrabold shrink-0">${prefix}</span><span>${text}</span>`;
+            box.prepend(row);
+        }
+
+        function recordAudit(isGood, idTitle, enTitle, idDesc, enDesc) {
+            game.auditLog.push({ month: game.month, isGood, idTitle, enTitle, idDesc, enDesc });
+        }
+
+        function recordTimeline(status, idSummary, enSummary) {
+            game.timelineLog.push({ month: game.month, status, idSummary, enSummary });
+        }
+
+        // ==========================================
+        // 8. ALUR SIMULASI 10 BULAN
+        // ==========================================
+        function startGame(key) {
+            playTone('coin');
+            const p = PROFILES_DATA[key];
+            const firstCash = p.income - p.expense;
+
+            game = {
+                lang: game.lang,
+                screen: 'game',
+                profileKey: key,
+                month: 1,
+                efLiquid: p.startEF,
+                lifeFund: 0,
+                cashFree: firstCash,
+                riskAsset: 0,
+                debt: 0,
+                mental: 80,
+                happiness: 75,
+                wisdom: 70,
+                streak: 0,
+                milestone50Hit: false,
+                milestone100Hit: false,
+                soundOn: game.soundOn,
+                usedEvents: [],
+                currentEvent: null,
+                currentEventAmt: 0,
+                allocEF: 0,
+                allocLife: 0,
+                allocRisk: 0,
+                auditLog: [],
+                timelineLog: [],
+                endState: null
+            };
+
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-log').innerHTML = '';
+
+            pushLog(
+                `Misi 10 Bulan dimulai (${I18N.id.profiles[key].name}). Modal awal Dana Darurat: ${rp(p.startEF)}.`,
+                `10-Month Mission started (${I18N.en.profiles[key].name}). Initial Emergency Fund: ${rp(p.startEF)}.`,
+                "text-emerald-800 font-bold"
+            );
+            prepareMonthView(p.income, p.expense);
+        }
+
+        function prepareMonthView(actualIncome, actualExpense) {
+            document.getElementById('ui-cf-income').textContent = rp(actualIncome);
+            document.getElementById('ui-cf-expense').textContent = rp(actualExpense);
+
+            // Default awal tidak otomatis preset menang mudah: menyisakan 30% di Biaya Belum Terbudget
+            document.getElementById('slider-ef').value = 30;
+            document.getElementById('slider-life').value = 20;
+            document.getElementById('slider-risk').value = 20;
+
+            refreshHUD();
+            onSliderInput('init');
+        }
+
+        function refreshHUD() {
+            const t = I18N[game.lang];
+            const p = PROFILES_DATA[game.profileKey];
+            const targetEF = p.expense * p.multiplier;
+            const debtLimit = p.income * 2;
+            const multNow = (game.efLiquid / p.expense).toFixed(1);
+            const pctEF = Math.min(100, Math.round((game.efLiquid / targetEF) * 100));
+
+            document.getElementById('ui-month').innerHTML = `${game.month}<span class="text-[11px] text-zinc-400">/${TOTAL_MONTHS}</span>`;
+            document.getElementById('ui-month-name').textContent = t.months[game.month - 1];
+            document.getElementById('ui-persona-badge').textContent = t.profiles[game.profileKey].name;
+
+            // Update Smart Streak Badge
+            const streakBadge = document.getElementById('ui-streak-badge');
+            if (game.streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                document.getElementById('ui-streak-val').textContent = `${game.streak}x`;
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Cek Milestone 50% & 100%
+            if (!game.milestone50Hit && pctEF >= 50 && pctEF < 100) {
+                game.milestone50Hit = true;
+                showToast(game.lang === 'id' ? "🎉 Milestone 50% Dana Darurat Tercapai!" : "🎉 50% Emergency Fund Milestone Reached!");
+            }
+            if (!game.milestone100Hit && pctEF >= 100) {
+                game.milestone100Hit = true;
+                playTone('win');
+                showToast(game.lang === 'id' ? "🏆 Benteng 100% Dana Darurat Penuh!" : "🏆 100% Emergency Fund Fortress Full!");
+            }
+
+            // Clamp & Update 3 Indikator
+            game.mental = Math.max(0, Math.min(100, Math.round(game.mental)));
+            game.happiness = Math.max(0, Math.min(100, Math.round(game.happiness)));
+            game.wisdom = Math.max(0, Math.min(100, Math.round(game.wisdom)));
+
+            updateMeterUI('mental', game.mental, 'bg-emerald-600', ['😌', '😰', '🤯']);
+            updateMeterUI('happy', game.happiness, 'bg-sky-600', ['😄', '😐', '😞']);
+            updateMeterUI('wisdom', game.wisdom, 'bg-indigo-600', ['🧠', '🤔', '😵‍💫']);
+
+            // Kartu Utama & Kantong Dompet
+            document.getElementById('ui-ef-bal').textContent = rp(game.efLiquid);
+            document.getElementById('ui-ef-mult').textContent = `${multNow}x`;
+            document.getElementById('ui-ef-target').textContent = rp(targetEF);
+            document.getElementById('ui-ef-pct').textContent = `${pctEF}%`;
+            document.getElementById('ui-ef-bar').style.width = `${pctEF}%`;
+
+            document.getElementById('ui-life-bal').textContent = rp(game.lifeFund);
+            document.getElementById('ui-cf-pool').textContent = rp(game.cashFree);
+            document.getElementById('ui-risk-bal').textContent = rp(game.riskAsset);
+            document.getElementById('ui-debt-bal').textContent = rp(game.debt);
+            document.getElementById('ui-debt-limit').textContent = rp(debtLimit);
+
+            const debtAlert = document.getElementById('debt-alert-box');
+            if (game.debt > 0) {
+                debtAlert.classList.remove('hidden');
+            } else {
+                debtAlert.classList.add('hidden');
+            }
+        }
+
+        function updateMeterUI(prefix, val, goodBg, emojis) {
+            document.getElementById(`ui-${prefix}-val`).textContent = `${val}%`;
+            const bar = document.getElementById(`ui-${prefix}-bar`);
+            const emo = document.getElementById(`ui-${prefix}-emoji`);
+            bar.style.width = `${val}%`;
+            if (val >= 65) {
+                bar.className = `h-full ${goodBg} transition-all duration-500`;
+                emo.textContent = emojis[0];
+            } else if (val >= 35) {
+                bar.className = "h-full bg-amber-500 transition-all duration-500";
+                emo.textContent = emojis[1];
+            } else {
+                bar.className = "h-full bg-rose-600 transition-all duration-500";
+                emo.textContent = emojis[2];
+            }
+        }
+
+        function onSliderInput(source) {
+            const sEF = document.getElementById('slider-ef');
+            const sLife = document.getElementById('slider-life');
+            const sRisk = document.getElementById('slider-risk');
+
+            let vEF = parseInt(sEF.value);
+            let vLife = parseInt(sLife.value);
+            let vRisk = parseInt(sRisk.value);
+
+            let sum = vEF + vLife + vRisk;
+            if (sum > 100) {
+                const over = sum - 100;
+                if (source === 'ef') {
+                    if (vRisk >= over) vRisk -= over;
+                    else { vLife -= (over - vRisk); vRisk = 0; }
+                } else if (source === 'life') {
+                    if (vRisk >= over) vRisk -= over;
+                    else { vEF -= (over - vRisk); vRisk = 0; }
+                } else if (source === 'risk') {
+                    if (vLife >= over) vLife -= over;
+                    else { vEF -= (over - vLife); vLife = 0; }
+                }
+                sEF.value = Math.max(0, vEF);
+                sLife.value = Math.max(0, vLife);
+                sRisk.value = Math.max(0, vRisk);
+            }
+
+            const pEF = parseInt(sEF.value);
+            const pLife = parseInt(sLife.value);
+            const pRisk = parseInt(sRisk.value);
+            const pRem = Math.max(0, 100 - (pEF + pLife + pRisk));
+
+            const pool = Math.max(0, game.cashFree);
+            game.allocEF = Math.round((pool * pEF) / 100);
+            game.allocLife = Math.round((pool * pLife) / 100);
+            game.allocRisk = Math.round((pool * pRisk) / 100);
+
+            const rem = Math.max(0, pool - (game.allocEF + game.allocLife + game.allocRisk));
+
+            document.getElementById('pct-alloc-ef').textContent = `${pEF}%`;
+            document.getElementById('pct-alloc-life').textContent = `${pLife}%`;
+            document.getElementById('pct-alloc-risk').textContent = `${pRisk}%`;
+            document.getElementById('pct-alloc-rem').textContent = `${pRem}%`;
+
+            document.getElementById('label-alloc-ef').textContent = rp(game.allocEF);
+            document.getElementById('label-alloc-life').textContent = rp(game.allocLife);
+            document.getElementById('label-alloc-risk').textContent = rp(game.allocRisk);
+            document.getElementById('label-alloc-rem').textContent = rp(rem);
+        }
+
+        function payDebtWithCash() {
+            if (game.debt <= 0) return;
+            if (game.cashFree <= 0) {
+                showToast(game.lang === 'id' ? "Kas Bebas kosong!" : "Free Cash is empty!", true);
+                return;
+            }
+            const pay = Math.min(game.cashFree, game.debt);
+            game.cashFree -= pay;
+            game.debt -= pay;
+            game.mental += 6;
+            game.wisdom += 5;
+            playTone('coin');
+            pushLog(
+                `Melunasi utang Paylater ${rp(pay)} dari Kas Bebas.`,
+                `Paid off ${rp(pay)} Paylater debt using Free Cash.`,
+                "text-emerald-800 font-bold"
+            );
+            showToast(game.lang === 'id' ? `Utang lunas ${rp(pay)}!` : `Paid off ${rp(pay)} debt!`);
+            refreshHUD();
+            onSliderInput('init');
+        }
+
+        // ==========================================
+        // 9. EKSEKUSI ALOKASI & TARIK KARTU SITUASI
+        // ==========================================
+        function executeMonth() {
+            playTone('click');
+            const p = PROFILES_DATA[game.profileKey];
+
+            game.cashFree -= (game.allocEF + game.allocLife + game.allocRisk);
+            game.efLiquid += game.allocEF;
+            game.lifeFund += game.allocLife;
+            game.riskAsset += game.allocRisk;
+
+            // Dampak Alokasi Pos Hiburan
+            const lifeRatio = game.allocLife / p.expense;
+            if (lifeRatio >= 0.25) {
+                game.happiness += 12;
+                game.wisdom -= 3;
+            } else if (lifeRatio >= 0.08) {
+                game.happiness += 6;
+                game.wisdom += 3;
+            } else if (lifeRatio < 0.05) {
+                game.happiness -= 12;
+                game.mental -= 3;
+                pushLog(
+                    `Alokasi pos hiburan terlalu pelit (< 5%): Kebahagiaan -12%.`,
+                    `Too restrictive on lifestyle budget (< 5%): Happiness -12%.`,
+                    "text-amber-800 font-semibold"
+                );
+            }
+
+            // Imbal hasil RDPU (+0.4%/bln + bonus Smart Streak +0.2% per streak)
+            const bonusRate = game.streak >= 2 ? (game.streak * 0.002) : 0;
+            const rdpuGain = Math.round(game.efLiquid * (0.004 + bonusRate));
+            game.efLiquid += rdpuGain;
+            if (game.allocEF > 0) {
+                spawnFloatingDelta('card-ef-main', `+${rp(game.allocEF + rdpuGain)}`, true);
+            }
+            if (game.allocLife > 0) {
+                spawnFloatingDelta('card-life-box', `+${rp(game.allocLife)}`, true);
+            }
+
+            // Fluktuasi Investasi Volatil (-15% s/d +20%)
+            if (game.riskAsset > 0) {
+                const swing = (Math.random() * 0.35) - 0.15;
+                const diff = Math.round(game.riskAsset * swing);
+                game.riskAsset = Math.max(0, game.riskAsset + diff);
+                const pctStr = Math.round(swing * 100);
+                const trendEl = document.getElementById('ui-risk-trend');
+                trendEl.textContent = `${pctStr >= 0 ? '+' : ''}${pctStr}%`;
+                trendEl.className = `font-mono-num text-[9px] font-extrabold ${pctStr >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+                spawnFloatingDelta('card-risk-box', `${pctStr >= 0 ? '+' : ''}${pctStr}%`, pctStr >= 0);
+            }
+
+            // Bunga Paylater 15%/bulan
+            if (game.debt > 0) {
+                const interest = Math.round(game.debt * 0.15);
+                game.debt += interest;
+                game.mental -= 10;
+                game.wisdom -= 6;
+                game.streak = 0;
+                triggerShake();
+                spawnFloatingDelta('card-debt', `+${rp(interest)}`, false);
+                pushLog(
+                    `Bunga Paylater 15% menambah utang +${rp(interest)}!`,
+                    `15% Paylater interest added +${rp(interest)} to debt!`,
+                    "text-rose-700 font-bold"
+                );
+            }
+
+            refreshHUD();
+            if (checkInstantGameOver()) return;
+
+            openRandomEvent();
+        }
+
+        function openRandomEvent() {
+            const p = PROFILES_DATA[game.profileKey];
+            // Setiap bulan dari Bulan 1-10 memunculkan kartu situasi dinamis agar selalu engaging
+            let pool = EVENTS.filter(e => !game.usedEvents.includes(e.id));
+            if (pool.length === 0) {
+                game.usedEvents = [];
+                pool = EVENTS;
+            }
+
+            const ev = pool[Math.floor(Math.random() * pool.length)];
+            game.usedEvents.push(ev.id);
+            game.currentEvent = ev;
+
+            const amt = Math.round((p.expense * ev.costRatio) / 50000) * 50000;
+            game.currentEventAmt = amt;
+
+            playTone(ev.category === 'bonus' ? 'coin' : 'alarm');
+            renderEventModalContent();
+            document.getElementById('modal-event').classList.remove('hidden');
+        }
+
+        function renderEventModalContent() {
+            const t = I18N[game.lang];
+            const ev = game.currentEvent;
+            const evLang = game.lang === 'id' ? ev.idText : ev.enText;
+            const amt = game.currentEventAmt;
+
+            document.getElementById('ev-month').textContent = `${t.monthLbl} ${game.month}/${TOTAL_MONTHS}`;
+            document.getElementById('ev-emoji').innerHTML = getDioramaSVG(ev.id);
+            document.getElementById('ev-title').textContent = evLang.title;
+            document.getElementById('ev-desc').textContent = evLang.desc;
+
+            const badge = document.getElementById('ev-badge');
+            const amtBox = document.getElementById('ev-amount-box');
+            const optBox = document.getElementById('ev-options');
+            optBox.innerHTML = '';
+
+            if (ev.category === 'bonus') {
+                badge.textContent = t.evNeutralBadge;
+                amtBox.innerHTML = `<span class="text-[11px] font-extrabold text-zinc-500 uppercase">${t.evBonusLbl}</span>
+                                    <span class="font-mono-num text-base font-extrabold text-emerald-700">+${rp(amt)}</span>`;
+
+                optBox.innerHTML = game.lang === 'id' ? `
+                    <button onclick="handleEventChoice('bonus_save')" class="tactile-btn w-full p-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">Simpan 80% ke Dana Darurat, 20% Pos Hiburan</div>
+                            <div class="text-[10px] text-emerald-100">Mempercepat target keamanan sekaligus apresiasi diri</div>
+                        </div>
+                        <i class="fa-solid fa-shield-heart text-lg shrink-0"></i>
+                    </button>
+                    <button onclick="handleEventChoice('bonus_spend')" class="tactile-btn w-full p-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">Habiskan Seluruhnya untuk Belanja & Liburan</div>
+                            <div class="text-[10px] text-zinc-500">Kebahagiaan +15%, namun Kebijaksanaan -8%</div>
+                        </div>
+                        <i class="fa-solid fa-bag-shopping text-lg text-zinc-600 shrink-0"></i>
+                    </button>
+                ` : `
+                    <button onclick="handleEventChoice('bonus_save')" class="tactile-btn w-full p-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">Save 80% to Emergency Fund, 20% Lifestyle Fund</div>
+                            <div class="text-[10px] text-emerald-100">Accelerates safety target while rewarding yourself</div>
+                        </div>
+                        <i class="fa-solid fa-shield-heart text-lg shrink-0"></i>
+                    </button>
+                    <button onclick="handleEventChoice('bonus_spend')" class="tactile-btn w-full p-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">Spend Entire Bonus on Shopping & Trips</div>
+                            <div class="text-[10px] text-zinc-500">Happiness +15%, but Wisdom -8%</div>
+                        </div>
+                        <i class="fa-solid fa-bag-shopping text-lg text-zinc-600 shrink-0"></i>
+                    </button>
+                `;
+            } else {
+                // KARTU NETRAL: Tanpa bocoran status darurat atau godaan
+                badge.textContent = t.evNeutralBadge;
+                amtBox.innerHTML = `<span class="text-[11px] font-extrabold text-zinc-500 uppercase">${t.evNominalLbl}</span>
+                                    <span class="font-mono-num text-base font-extrabold text-zinc-900">${rp(amt)}</span>`;
+
+                const canLife = (game.lifeFund + game.cashFree) >= amt;
+                const canEF = game.efLiquid >= amt;
+                const riskNeeded = Math.round(amt * 1.25);
+                const canRisk = game.riskAsset >= riskNeeded;
+
+                optBox.innerHTML = game.lang === 'id' ? `
+                    <button onclick="handleEventChoice('spend_life')" ${!canLife ? 'disabled' : ''} class="tactile-btn w-full p-2.5 rounded-xl ${canLife ? 'bg-sky-50 hover:bg-sky-100 text-sky-950' : 'bg-zinc-200 text-zinc-400 border-zinc-400 shadow-none cursor-not-allowed'} text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">1. Bayar Pakai Pos Hiburan & Kas Bebas ${!canLife ? '(Kurang)' : ''}</div>
+                            <div class="text-[10px] opacity-80">Saldo tersedia: ${rp(game.lifeFund + game.cashFree)}</div>
+                        </div>
+                        <i class="fa-solid fa-ticket text-base text-sky-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_ef')" ${!canEF ? 'disabled' : ''} class="tactile-btn w-full p-2.5 rounded-xl ${canEF ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-950' : 'bg-zinc-200 text-zinc-400 border-zinc-400 shadow-none cursor-not-allowed'} text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">2. Cairkan Dana Darurat Likuid ${!canEF ? '(Kurang)' : ''}</div>
+                            <div class="text-[10px] opacity-80">Saldo RDPU: ${rp(game.efLiquid)} (Tanpa penalti)</div>
+                        </div>
+                        <i class="fa-solid fa-shield-halved text-base text-emerald-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_risk')" ${!canRisk ? 'disabled' : ''} class="tactile-btn w-full p-2.5 rounded-xl ${canRisk ? 'bg-amber-50 hover:bg-amber-100 text-amber-950' : 'bg-zinc-200 text-zinc-400 border-zinc-400 shadow-none cursor-not-allowed'} text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">3. Jual Paksa Investasi Volatil ${!canRisk ? '(Kurang)' : ''}</div>
+                            <div class="text-[10px] text-amber-900">Penalti likuiditas & cut-loss -25% (Butuh ${rp(riskNeeded)})</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-trend-down text-base text-amber-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_debt')" class="tactile-btn w-full p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-950 text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs text-rose-800">4. Ambil Utang Paylater / Cicilan</div>
+                            <div class="text-[10px] text-rose-700">Utang bertambah + bunga 15%/bulan</div>
+                        </div>
+                        <i class="fa-solid fa-credit-card text-base text-rose-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_reject')" class="tactile-btn w-full p-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">5. Tolak / Cari Alternatif Tanpa Biaya</div>
+                            <div class="text-[10px] text-zinc-500">Tidak mengeluarkan dana bulan ini</div>
+                        </div>
+                        <i class="fa-solid fa-hand text-base text-zinc-700 shrink-0"></i>
+                    </button>
+                ` : `
+                    <button onclick="handleEventChoice('spend_life')" ${!canLife ? 'disabled' : ''} class="tactile-btn w-full p-2.5 rounded-xl ${canLife ? 'bg-sky-50 hover:bg-sky-100 text-sky-950' : 'bg-zinc-200 text-zinc-400 border-zinc-400 shadow-none cursor-not-allowed'} text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">1. Pay via Lifestyle Fund & Free Cash ${!canLife ? '(Low)' : ''}</div>
+                            <div class="text-[10px] opacity-80">Available balance: ${rp(game.lifeFund + game.cashFree)}</div>
+                        </div>
+                        <i class="fa-solid fa-ticket text-base text-sky-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_ef')" ${!canEF ? 'disabled' : ''} class="tactile-btn w-full p-2.5 rounded-xl ${canEF ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-950' : 'bg-zinc-200 text-zinc-400 border-zinc-400 shadow-none cursor-not-allowed'} text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">2. Withdraw Liquid Emergency Fund ${!canEF ? '(Low)' : ''}</div>
+                            <div class="text-[10px] opacity-80">MMF Balance: ${rp(game.efLiquid)} (Zero penalty)</div>
+                        </div>
+                        <i class="fa-solid fa-shield-halved text-base text-emerald-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_risk')" ${!canRisk ? 'disabled' : ''} class="tactile-btn w-full p-2.5 rounded-xl ${canRisk ? 'bg-amber-50 hover:bg-amber-100 text-amber-950' : 'bg-zinc-200 text-zinc-400 border-zinc-400 shadow-none cursor-not-allowed'} text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">3. Forced Sale of Volatile Assets ${!canRisk ? '(Low)' : ''}</div>
+                            <div class="text-[10px] text-amber-900">-25% cut-loss penalty (Needs ${rp(riskNeeded)})</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-trend-down text-base text-amber-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_debt')" class="tactile-btn w-full p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-950 text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs text-rose-800">4. Use Paylater / High-Interest Credit</div>
+                            <div class="text-[10px] text-rose-700">Adds debt + 15%/month interest</div>
+                        </div>
+                        <i class="fa-solid fa-credit-card text-base text-rose-700 shrink-0"></i>
+                    </button>
+
+                    <button onclick="handleEventChoice('spend_reject')" class="tactile-btn w-full p-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-left flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-xs">5. Decline / Find Zero-Cost Alternative</div>
+                            <div class="text-[10px] text-zinc-500">Spend zero cash this month</div>
+                        </div>
+                        <i class="fa-solid fa-hand text-base text-zinc-700 shrink-0"></i>
+                    </button>
+                `;
+            }
+        }
+
+        function handleEventChoice(choice) {
+            const ev = game.currentEvent;
+            const amt = game.currentEventAmt;
+            const isRealCrisis = ev.category === 'crisis';
+            const isID = game.lang === 'id';
+            document.getElementById('modal-event').classList.add('hidden');
+
+            let deltas = [];
+
+            if (choice === 'bonus_save') {
+                const saveAmt = Math.round(amt * 0.8);
+                const funAmt = amt - saveAmt;
+                game.efLiquid += saveAmt;
+                game.lifeFund += funAmt;
+                game.mental += 6;
+                game.happiness += 6;
+                game.wisdom += 10;
+                game.streak += 1;
+                playTone('coin');
+                spawnFloatingDelta('card-ef-main', `+${rp(saveAmt)}`, true);
+                spawnFloatingDelta('meter-box-wisdom', '+10%', true);
+
+                deltas = [
+                    { label: isID ? "Kebijaksanaan +10%" : "Wisdom +10%", good: true },
+                    { label: isID ? "Kebahagiaan +6%" : "Happiness +6%", good: true },
+                    { label: isID ? "Ketenangan +6%" : "Peace +6%", good: true }
+                ];
+                recordAudit(
+                    true,
+                    "Alokasi Bonus Seimbang (80/20)",
+                    "Balanced Bonus Split (80/20)",
+                    `Menyimpan ${rp(saveAmt)} ke Dana Darurat & ${rp(funAmt)} ke Pos Hiburan.`,
+                    `Saved ${rp(saveAmt)} to Emergency Fund & ${rp(funAmt)} to Lifestyle Fund.`
+                );
+                recordTimeline(
+                    'good',
+                    `Bonus kinerja dibagi 80% Dana Darurat (${rp(saveAmt)}) & 20% Pos Hiburan.`,
+                    `Performance bonus split 80% Emergency Fund (${rp(saveAmt)}) & 20% Lifestyle Fund.`
+                );
+                showFeedbackModal(isID ? "Strategi Seimbang 💡" : "Balanced Strategy 💡", isID ? ev.idText.goodCoach : ev.enText.goodCoach, "💡", deltas);
+
+            } else if (choice === 'bonus_spend') {
+                game.happiness += 15;
+                game.wisdom -= 8;
+                game.streak = 0;
+                playTone('coin');
+                spawnFloatingDelta('meter-box-happy', '+15%', true);
+                spawnFloatingDelta('meter-box-wisdom', '-8%', false);
+
+                deltas = [
+                    { label: isID ? "Kebahagiaan +15%" : "Happiness +15%", good: true },
+                    { label: isID ? "Kebijaksanaan -8%" : "Wisdom -8%", good: false }
+                ];
+                recordAudit(
+                    false,
+                    "Menghabiskan Seluruh Bonus",
+                    "Spent Entire Bonus",
+                    `Menghabiskan ${rp(amt)} bonus untuk konsumsi tanpa menambah Dana Darurat.`,
+                    `Spent ${rp(amt)} bonus on consumption without adding to Emergency Fund.`
+                );
+                recordTimeline(
+                    'bad',
+                    `Menghabiskan seluruh bonus ${rp(amt)} untuk belanja/hiburan.`,
+                    `Spent entire ${rp(amt)} bonus on shopping/leisure.`
+                );
+                showFeedbackModal(isID ? "Evaluasi Coach 🛍️" : "Coach Feedback 🛍️", isID ? ev.idText.badCoach : ev.enText.badCoach, "🛍️", deltas);
+
+            } else if (choice === 'spend_ef') {
+                game.efLiquid -= amt;
+                spawnFloatingDelta('card-ef-main', `-${rp(amt)}`, false);
+                if (isRealCrisis) {
+                    game.mental += 8;
+                    game.wisdom += 15;
+                    game.streak += 1;
+                    playTone('coin');
+                    spawnFloatingDelta('meter-box-wisdom', '+15%', true);
+
+                    deltas = [
+                        { label: isID ? "Kebijaksanaan +15%" : "Wisdom +15%", good: true },
+                        { label: isID ? "Ketenangan +8%" : "Peace +8%", good: true }
+                    ];
+                    recordAudit(
+                        true,
+                        `Tepat Sasaran: ${ev.idText.title}`,
+                        `Spot-On Priority: ${ev.enText.title}`,
+                        `Memakai Dana Darurat Likuid (${rp(amt)}) untuk krisis nyata tanpa berutang.`,
+                        `Used Liquid Emergency Fund (${rp(amt)}) for a genuine crisis without debt.`
+                    );
+                    recordTimeline(
+                        'good',
+                        `Krisis "${ev.idText.title}" (${rp(amt)}) tertangani pakai Dana Darurat Likuid.`,
+                        `Crisis "${ev.enText.title}" (${rp(amt)}) covered via Liquid Emergency Fund.`
+                    );
+                    showFeedbackModal(isID ? "Keputusan Tepat Sasaran ✅" : "Spot-On Priority ✅", isID ? ev.idText.goodCoach : ev.enText.goodCoach, "🛡️", deltas);
+                } else {
+                    // Membobol Dana Darurat untuk konser/gadget -> Kebahagiaan +15%, Kebijaksanaan -20%
+                    game.happiness += 15;
+                    game.wisdom -= 20;
+                    game.mental -= 6;
+                    game.streak = 0;
+                    playTone('alarm');
+                    triggerShake();
+                    spawnFloatingDelta('meter-box-happy', '+15%', true);
+                    spawnFloatingDelta('meter-box-wisdom', '-20%', false);
+
+                    deltas = [
+                        { label: isID ? "Kebahagiaan +15%" : "Happiness +15%", good: true },
+                        { label: isID ? "Kebijaksanaan -20%" : "Wisdom -20%", good: false },
+                        { label: isID ? "Ketenangan -6%" : "Peace -6%", good: false }
+                    ];
+                    recordAudit(
+                        false,
+                        `Salah Pos: ${ev.idText.title}`,
+                        `Misused Fund: ${ev.enText.title}`,
+                        `Membobol Dana Darurat (${rp(amt)}) untuk hiburan/keinginan. Seharusnya memakai Pos Hiburan!`,
+                        `Raided Emergency Fund (${rp(amt)}) for leisure/wants. Should have used Lifestyle Fund!`
+                    );
+                    recordTimeline(
+                        'bad',
+                        `Membobol Dana Darurat ${rp(amt)} untuk "${ev.idText.title}" (Kebahagiaan naik, Kebijaksanaan turun).`,
+                        `Raided Emergency Fund ${rp(amt)} for "${ev.enText.title}" (Happiness up, Wisdom down).`
+                    );
+                    showFeedbackModal(isID ? "Evaluasi Coach Finansial ⚖️" : "Financial Coach Audit ⚖️", isID ? ev.idText.badCoach : ev.enText.badCoach, "⚖️", deltas);
+                }
+
+            } else if (choice === 'spend_life') {
+                const fromLife = Math.min(game.lifeFund, amt);
+                const fromCash = amt - fromLife;
+                game.lifeFund -= fromLife;
+                game.cashFree -= fromCash;
+                game.streak += 1;
+                if (fromLife > 0) spawnFloatingDelta('card-life-box', `-${rp(fromLife)}`, false);
+
+                if (isRealCrisis) {
+                    game.mental += 2;
+                    game.wisdom += 8;
+                    playTone('coin');
+                    spawnFloatingDelta('meter-box-wisdom', '+8%', true);
+
+                    deltas = [
+                        { label: isID ? "Kebijaksanaan +8%" : "Wisdom +8%", good: true },
+                        { label: isID ? "Dana Darurat Utuh" : "EF Untouched", good: true }
+                    ];
+                    recordAudit(
+                        true,
+                        `Cadangan Kas Tunai: ${ev.idText.title}`,
+                        `Cash Buffer Used: ${ev.enText.title}`,
+                        `Membayar kebutuhan mendesak (${rp(amt)}) secara tunai tanpa mengurangi Dana Darurat.`,
+                        `Paid urgent expense (${rp(amt)}) in cash without reducing Emergency Fund.`
+                    );
+                    recordTimeline(
+                        'good',
+                        `Membayar "${ev.idText.title}" (${rp(amt)}) pakai Kas/Pos Hiburan (Dana Darurat utuh).`,
+                        `Paid "${ev.enText.title}" (${rp(amt)}) via Cash/Lifestyle Fund (Emergency Fund intact).`
+                    );
+                    showFeedbackModal(
+                        isID ? "Keputusan Aman 👍" : "Safe Choice 👍",
+                        isID
+                            ? "Kamu membayar kebutuhan mendesak secara tunai dari Kas & Pos Hiburan sehingga benteng Dana Daruratmu tetap utuh!"
+                            : "You covered the urgent expense in cash from your Free Cash & Lifestyle Fund, keeping your Emergency Fund intact!",
+                        "👛",
+                        deltas
+                    );
+                } else {
+                    // IDEAL: Pakai Pos Hiburan untuk konser/liburan -> Kebahagiaan +18% & Kebijaksanaan +10%
+                    game.happiness += 18;
+                    game.wisdom += 10;
+                    game.mental += 4;
+                    playTone('coin');
+                    spawnFloatingDelta('meter-box-happy', '+18%', true);
+                    spawnFloatingDelta('meter-box-wisdom', '+10%', true);
+
+                    deltas = [
+                        { label: isID ? "Kebahagiaan +18%" : "Happiness +18%", good: true },
+                        { label: isID ? "Kebijaksanaan +10%" : "Wisdom +10%", good: true },
+                        { label: isID ? "Ketenangan +4%" : "Peace +4%", good: true }
+                    ];
+                    recordAudit(
+                        true,
+                        `Sinking Fund Ideal: ${ev.idText.title}`,
+                        `Ideal Sinking Fund: ${ev.enText.title}`,
+                        `Membiayai hiburan (${rp(amt)}) dari Pos Hiburan tanpa menyentuh Dana Darurat maupun berutang.`,
+                        `Funded leisure (${rp(amt)}) via Lifestyle Fund without touching Emergency Fund or taking debt.`
+                    );
+                    recordTimeline(
+                        'good',
+                        `Menikmati "${ev.idText.title}" (${rp(amt)}) pakai Pos Hiburan (Kebahagiaan +18%, Kebijaksanaan +10%).`,
+                        `Enjoyed "${ev.enText.title}" (${rp(amt)}) via Lifestyle Fund (Happiness +18%, Wisdom +10%).`
+                    );
+                    showFeedbackModal(
+                        isID ? "Perencanaan Ideal! 🌟" : "Ideal Budgeting! 🌟",
+                        isID
+                            ? "Inilah manfaat menyisihkan Pos Hiburan (Sinking Fund)! Kamu tetap bisa menikmati konser/liburan (+18% Kebahagiaan) tanpa mengorbankan Dana Darurat."
+                            : "This is why a Lifestyle Sinking Fund matters! You enjoyed leisure (+18% Happiness) without sacrificing your Emergency Fund.",
+                        "😄",
+                        deltas
+                    );
+                }
+
+            } else if (choice === 'spend_risk') {
+                const penalty = Math.round(amt * 0.25);
+                game.riskAsset = Math.max(0, game.riskAsset - (amt + penalty));
+                game.mental -= 10;
+                game.wisdom -= 12;
+                game.streak = 0;
+                if (!isRealCrisis) game.happiness += 10;
+                playTone('alarm');
+                triggerShake();
+                spawnFloatingDelta('card-risk-box', `-${rp(amt + penalty)}`, false);
+
+                deltas = [
+                    { label: isID ? "Penalti Cut-Loss -25%" : "Cut-Loss Penalty -25%", good: false },
+                    { label: isID ? "Kebijaksanaan -12%" : "Wisdom -12%", good: false },
+                    { label: isID ? "Ketenangan -10%" : "Peace -10%", good: false }
+                ];
+                recordAudit(
+                    false,
+                    `Penalti Likuiditas Aset: ${ev.idText.title}`,
+                    `Asset Liquidity Penalty: ${ev.enText.title}`,
+                    `Menjual paksa investasi volatil dan menanggung rugi cut-loss ${rp(penalty)}.`,
+                    `Forced sale of volatile assets incurring a ${rp(penalty)} cut-loss penalty.`
+                );
+                recordTimeline(
+                    'bad',
+                    `Jual paksa aset volatil untuk "${ev.idText.title}" (Rugi cut-loss ${rp(penalty)}).`,
+                    `Forced sale of volatile assets for "${ev.enText.title}" (${rp(penalty)} cut-loss).`
+                );
+                showFeedbackModal(
+                    isID ? "Penalti Likuiditas Aset 📉" : "Asset Liquidity Penalty 📉",
+                    isID
+                        ? "Aset berisiko tinggi (saham/kripto) tidak cocok untuk kebutuhan mendadak karena pencairan paksa memicu kerugian -25%."
+                        : "High-risk assets (stocks/crypto) are unsuitable for sudden expenses because forced liquidation locks in a -25% loss.",
+                    "⚠️",
+                    deltas
+                );
+
+            } else if (choice === 'spend_debt') {
+                game.debt += amt;
+                game.mental -= 16;
+                game.wisdom -= 18;
+                game.streak = 0;
+                if (!isRealCrisis) game.happiness += 14;
+                playTone('alarm');
+                triggerShake();
+                spawnFloatingDelta('card-debt', `+${rp(amt)}`, false);
+
+                deltas = [
+                    ...(!isRealCrisis ? [{ label: isID ? "Kebahagiaan +14%" : "Happiness +14%", good: true }] : []),
+                    { label: isID ? "Kebijaksanaan -18%" : "Wisdom -18%", good: false },
+                    { label: isID ? "Ketenangan -16%" : "Peace -16%", good: false }
+                ];
+                recordAudit(
+                    false,
+                    `Utang Paylater 15%/bln: ${ev.idText.title}`,
+                    `15%/mo Paylater Debt: ${ev.enText.title}`,
+                    `Mengambil utang Paylater (${rp(amt)}) dengan bunga majemuk 15% per bulan.`,
+                    `Took Paylater debt (${rp(amt)}) compounding at 15% per month.`
+                );
+                recordTimeline(
+                    'bad',
+                    `Berutang Paylater ${rp(amt)} untuk "${ev.idText.title}" (Bunga 15%/bln).`,
+                    `Took Paylater debt ${rp(amt)} for "${ev.enText.title}" (15%/mo interest).`
+                );
+                showFeedbackModal(
+                    isID ? "Jebakan Bunga Paylater 💳" : "Paylater Interest Trap 💳",
+                    isID
+                        ? (isRealCrisis ? ev.idText.badCoach : "Berutang Paylater berbunga 15%/bulan demi gaya hidup sangat berbahaya bagi kesehatan finansialmu!")
+                        : (isRealCrisis ? ev.enText.badCoach : "Taking 15%/month Paylater debt for lifestyle wants severely harms your financial stability!"),
+                    "🔥",
+                    deltas
+                );
+
+            } else if (choice === 'spend_reject') {
+                if (isRealCrisis) {
+                    game.mental -= 22;
+                    game.happiness -= 16;
+                    game.wisdom -= 10;
+                    game.streak = 0;
+                    playTone('alarm');
+                    triggerShake();
+                    spawnFloatingDelta('meter-box-mental', '-22%', false);
+
+                    deltas = [
+                        { label: isID ? "Ketenangan -22%" : "Peace -22%", good: false },
+                        { label: isID ? "Kebahagiaan -16%" : "Happiness -16%", good: false },
+                        { label: isID ? "Kebijaksanaan -10%" : "Wisdom -10%", good: false }
+                    ];
+                    recordAudit(
+                        false,
+                        `Menunda Darurat Nyata: ${ev.idText.title}`,
+                        `Delayed True Emergency: ${ev.enText.title}`,
+                        `Mengabaikan kebutuhan darurat kesehatan/nafkah sehingga memicu stres berat.`,
+                        `Postponed critical health/livelihood emergency, triggering severe stress.`
+                    );
+                    recordTimeline(
+                        'bad',
+                        `Menunda penanganan darurat "${ev.idText.title}" (Stres berat & kualitas hidup turun).`,
+                        `Delayed true emergency "${ev.enText.title}" (Severe stress & well-being drop).`
+                    );
+                    showFeedbackModal(
+                        isID ? "Salah Prioritas Kebutuhan 🚨" : "Misjudged Essential Priority 🚨",
+                        isID
+                            ? "Situasi tadi adalah KRISIS DARURAT NYATA (kesehatan/nafkah/keamanan). Menundanya justru membahayakan dirimu!"
+                            : "That situation was a TRUE EMERGENCY (health/livelihood/safety). Postponing it harms your well-being!",
+                        "🤯",
+                        deltas
+                    );
+                } else {
+                    game.wisdom += 12;
+                    game.mental += 4;
+                    game.happiness -= 6;
+                    game.streak += 1;
+                    playTone('coin');
+                    spawnFloatingDelta('meter-box-wisdom', '+12%', true);
+
+                    deltas = [
+                        { label: isID ? "Kebijaksanaan +12%" : "Wisdom +12%", good: true },
+                        { label: isID ? "Ketenangan +4%" : "Peace +4%", good: true },
+                        { label: isID ? "Kebahagiaan -6%" : "Happiness -6%", good: false }
+                    ];
+                    recordAudit(
+                        true,
+                        `Disiplin Menahan Diri: ${ev.idText.title}`,
+                        `Disciplined Restraint: ${ev.enText.title}`,
+                        `Menolak pengeluaran konsumtif demi menjaga keutuhan Dana Darurat.`,
+                        `Declined non-essential spending to protect Emergency Fund.`
+                    );
+                    recordTimeline(
+                        'good',
+                        `Menahan diri dari "${ev.idText.title}" (Dana Darurat aman, Kebijaksanaan +12%).`,
+                        `Declined "${ev.enText.title}" (Emergency Fund safe, Wisdom +12%).`
+                    );
+                    showFeedbackModal(isID ? "Prioritas Keuangan Bijak ✅" : "Wise Financial Priority ✅", isID ? ev.idText.goodCoach : ev.enText.goodCoach, "🛡️", deltas);
+                }
+            }
+
+            refreshHUD();
+        }
+
+        function showFeedbackModal(title, text, icon, deltas = []) {
+            document.getElementById('fb-title').textContent = title;
+            document.getElementById('fb-text').textContent = text;
+            document.getElementById('fb-icon').textContent = icon;
+
+            const deltaBox = document.getElementById('fb-deltas');
+            deltaBox.innerHTML = '';
+            deltas.forEach(d => {
+                const span = document.createElement('span');
+                span.className = `px-2.5 py-0.5 rounded-md border text-[10px] font-extrabold ${d.good ? 'bg-emerald-100 border-emerald-400 text-emerald-900' : 'bg-rose-100 border-rose-400 text-rose-900'}`;
+                span.textContent = d.label;
+                deltaBox.appendChild(span);
+            });
+
+            document.getElementById('modal-feedback').classList.remove('hidden');
+        }
+
+        function proceedNextMonth() {
+            document.getElementById('modal-feedback').classList.add('hidden');
+
+            if (checkInstantGameOver()) return;
+
+            if (game.month >= TOTAL_MONTHS) {
+                evaluateEndGame();
+                return;
+            }
+
+            game.month += 1;
+            const p = PROFILES_DATA[game.profileKey];
+
+            // Gaji bulanan selalu utuh & konsisten (tidak ada mekanik potong gaji)
+            const currentIncome = p.income;
+            const netCashFlow = currentIncome - p.expense;
+            game.cashFree += netCashFlow;
+
+            playTone('coin');
+            pushLog(
+                `Gajian ${I18N.id.months[game.month - 1]}: +${rp(netCashFlow)} siap dialokasikan.`,
+                `Payday ${I18N.en.months[game.month - 1]}: +${rp(netCashFlow)} ready to allocate.`,
+                "text-zinc-800 font-semibold"
+            );
+
+            if (checkInstantGameOver()) return;
+            prepareMonthView(currentIncome, p.expense);
+        }
+
+        // ==========================================
+        // 10. PENGECEKAN KALAH & EVALUASI RAPOR 3 PILAR
+        // ==========================================
+        function checkInstantGameOver() {
+            const p = PROFILES_DATA[game.profileKey];
+            const debtLimit = p.income * 2;
+
+            if (game.debt > debtLimit) {
+                setGameOverState(
+                    {
+                        title: "BANGKRUT TERLILIT UTANG!",
+                        reason: `Utang Paylater membengkak hingga ${rp(game.debt)} (melebihi batas 2x gaji bulanan) pada Bulan ke-${game.month}.`
+                    },
+                    {
+                        title: "BANKRUPT FROM HIGH-INTEREST DEBT!",
+                        reason: `Paylater debt ballooned to ${rp(game.debt)} (exceeding 2x monthly salary) in Month ${game.month}.`
+                    }
+                );
+                return true;
+            }
+
+            if (game.mental <= 0) {
+                setGameOverState(
+                    {
+                        title: "BURNOUT & STRES BERAT!",
+                        reason: `Skor Ketenangan Pikiran menyentuh 0% pada Bulan ke-${game.month} akibat tekanan utang atau krisis tak tertangani.`
+                    },
+                    {
+                        title: "SEVERE BURNOUT & STRESS!",
+                        reason: `Peace of Mind hit 0% in Month ${game.month} due to debt pressure or unhandled emergencies.`
+                    }
+                );
+                return true;
+            }
+
+            if (game.happiness <= 0) {
+                setGameOverState(
+                    {
+                        title: "HIDUP TERLALU TERTEKAN!",
+                        reason: `Skor Kebahagiaan menyentuh 0% pada Bulan ke-${game.month} karena berhemat terlalu ekstrem tanpa menyisihkan Pos Hiburan.`
+                    },
+                    {
+                        title: "EXTREME DEPRIVATION!",
+                        reason: `Happiness hit 0% in Month ${game.month} from extreme frugality with zero lifestyle budget.`
+                    }
+                );
+                return true;
+            }
+
+            if (game.wisdom <= 0) {
+                setGameOverState(
+                    {
+                        title: "KEBIJAKSANAAN FINANSIAL RUNTUH!",
+                        reason: `Skor Kebijaksanaan Finansial menyentuh 0% pada Bulan ke-${game.month} karena terus-menerus membobol Dana Darurat untuk gaya hidup.`
+                    },
+                    {
+                        title: "FINANCIAL WISDOM COLLAPSED!",
+                        reason: `Financial Wisdom hit 0% in Month ${game.month} from repeatedly raiding your Emergency Fund for lifestyle wants.`
+                    }
+                );
+                return true;
+            }
+
+            return false;
+        }
+
+        function setGameOverState(idObj, enObj) {
+            playTone('lose');
+            triggerShake();
+            game.screen = 'end';
+            game.endState = {
+                type: 'lose',
+                grade: 'F',
+                id: idObj,
+                en: enObj,
+                sumGood: {
+                    id: game.auditLog.some(a => a.isGood)
+                        ? "Kamu sempat membuat beberapa keputusan alokasi yang positif sebelum krisis terjadi."
+                        : "Kamu sudah berani mencoba simulasi perencanaan Dana Darurat 10 bulan.",
+                    en: game.auditLog.some(a => a.isGood)
+                        ? "You made a few positive allocation decisions before the crisis escalated."
+                        : "You took the first step to practice 10-month Emergency Fund planning."
+                },
+                sumImp: {
+                    id: idObj.reason + " Disiplin memprioritaskan Dana Darurat Likuid dan hindari utang berbunga tinggi.",
+                    en: enObj.reason + " Prioritize your Liquid Emergency Fund and avoid high-interest debt."
+                }
+            };
+            renderEndScreen();
+        }
+
+        function evaluateEndGame() {
+            const p = PROFILES_DATA[game.profileKey];
+            const targetEF = p.expense * p.multiplier;
+            const efRatio = game.efLiquid / targetEF;
+
+            if (efRatio < 0.75) {
+                setGameOverState(
+                    {
+                        title: "GAGAL TARGET DANA DARURAT!",
+                        reason: `Di akhir Bulan ke-10, Dana Darurat Likuidmu baru terkumpul ${Math.round(efRatio * 100)}% (${rp(game.efLiquid)}) dari target ideal ${rp(targetEF)}.`
+                    },
+                    {
+                        title: "EMERGENCY FUND TARGET MISSED!",
+                        reason: `At the end of Month 10, your Liquid Emergency Fund only reached ${Math.round(efRatio * 100)}% (${rp(game.efLiquid)}) of the ${rp(targetEF)} target.`
+                    }
+                );
+                return;
+            }
+
+            const mistakeCount = game.auditLog.filter(a => !a.isGood).length;
+            const minMeter = Math.min(game.mental, game.happiness, game.wisdom);
+            const isTargetAndDebtMet = (game.efLiquid >= targetEF) && (game.debt === 0) && (minMeter >= 40);
+            game.screen = 'end';
+
+            if (isTargetAndDebtMet && mistakeCount === 0 && minMeter >= 65) {
+                // GRADE A: Hanya untuk permainan yang benar-benar sempurna (0 salah pilih situasi & indikator optimal)
+                playTone('win');
+                game.endState = {
+                    type: 'win',
+                    grade: 'A',
+                    id: {
+                        title: "Perencana Keuangan Sempurna!",
+                        reason: `Luar biasa! Kamu mencapai 100% target Dana Darurat (${rp(game.efLiquid)}), bebas utang, menjaga seluruh indikator optimal, dan 100% akurat membedakan situasi darurat vs keinginan.`
+                    },
+                    en: {
+                        title: "Flawless Financial Planner!",
+                        reason: `Outstanding! You hit 100% of your Emergency Fund target (${rp(game.efLiquid)}), stayed debt-free, kept all meters optimal, and accurately judged every single situation card.`
+                    },
+                    sumGood: {
+                        id: "Sangat disiplin menabung Dana Darurat Likuid, bebas utang Paylater, menjaga keseimbangan Ketenangan & Kebahagiaan, serta tepat 100% dalam memilah situasi darurat.",
+                        en: "Highly disciplined in saving Liquid Emergency Funds, zero Paylater debt, balanced Peace of Mind & Happiness, and 100% accurate in judging emergencies."
+                    },
+                    sumImp: {
+                        id: "Pertahankan kebiasaan keuangan ini di dunia nyata dan mulai kembangkan portofolio investasi jangka panjang setelah Dana Darurat terisi penuh.",
+                        en: "Maintain these financial habits in real life and start scaling long-term investments now that your Emergency Fund is complete."
+                    }
+                };
+            } else if (isTargetAndDebtMet && minMeter >= 55 && mistakeCount <= 2) {
+                // GRADE B: Dana & indikator sudah terjaga baik, namun ada 1-2 kesalahan membedakan situasi darurat
+                playTone('coin');
+                game.endState = {
+                    type: 'win',
+                    grade: 'B',
+                    id: {
+                        title: "Target Tercapai, Tingkatkan Ketelitian Situasi!",
+                        reason: `Selamat! Kamu berhasil memenuhi 100% target Dana Darurat (${rp(game.efLiquid)}) dan menjaga indikator keseimbangan dengan baik, namun masih terdapat ${mistakeCount} keputusan kurang tepat dalam merespons kartu situasi.`
+                    },
+                    en: {
+                        title: "Target Reached, Sharpen Situation Judgment!",
+                        reason: `Well done! You hit 100% of your Emergency Fund target (${rp(game.efLiquid)}) and kept balance meters healthy, though there were ${mistakeCount} misjudged situation choices.`
+                    },
+                    sumGood: {
+                        id: "Sudah bagus menjaga indikator Ketenangan, Kebahagiaan, dan Kebijaksanaan tetap sehat serta berhasil memenuhi 100% target Dana Darurat Likuid tanpa utang.",
+                        en: "Did a great job keeping Peace of Mind, Happiness, and Wisdom healthy while hitting 100% of your Liquid Emergency Fund target debt-free."
+                    },
+                    sumImp: {
+                        id: `Belum maksimal membedakan situasi darurat nyata vs non-darurat (${mistakeCount} kesalahan keputusan). Pastikan Dana Darurat hanya dipakai untuk krisis mendesak, sementara hiburan memakai Pos Hiburan.`,
+                        en: `Not yet fully accurate at distinguishing true emergencies vs wants (${mistakeCount} misjudged choices). Reserve Emergency Funds strictly for crises and use your Lifestyle Fund for leisure.`
+                    }
+                };
+            } else {
+                // GRADE C: Indikator belum maksimal (< 55%) atau masih banyak pelanggaran/target belum 100%
+                playTone('coin');
+                game.endState = {
+                    type: 'survived',
+                    grade: 'C',
+                    id: {
+                        title: "Bertahan Hidup, Indikator Belum Maksimal",
+                        reason: `Kamu berhasil melewati 10 bulan dengan Dana Darurat ${Math.round(efRatio * 100)}% target, namun skor indikator keseimbangan belum maksimal (terendah ${minMeter}%) atau masih terdapat ${mistakeCount} pelanggaran prinsip.`
+                    },
+                    en: {
+                        title: "Survived, Indicators Not Yet Optimal",
+                        reason: `You completed 10 months with ${Math.round(efRatio * 100)}% of your Emergency Fund target, but balance indicators weren't maximized (lowest ${minMeter}%) or had ${mistakeCount} principle mistakes.`
+                    },
+                    sumGood: {
+                        id: `Berhasil bertahan hingga Bulan ke-10 dan mengumpulkan ${rp(game.efLiquid)} (${Math.round(efRatio * 100)}% target) di instrumen Dana Darurat Likuid.`,
+                        en: `Managed to survive through Month 10 and accumulated ${rp(game.efLiquid)} (${Math.round(efRatio * 100)}% of target) in Liquid Emergency Funds.`
+                    },
+                    sumImp: {
+                        id: `Indikator keseimbangan belum maksimal (skor terendah ${minMeter}%) dan terdapat ${mistakeCount} keputusan kurang tepat. Seimbangkan alokasi Dana Darurat dengan Pos Hiburan serta hindari utang Paylater.`,
+                        en: `Balance indicators weren't maximized (lowest meter at ${minMeter}%) alongside ${mistakeCount} suboptimal choices. Balance Emergency Fund savings with Lifestyle budgeting and avoid Paylater debt.`
+                    }
+                };
+            }
+
+            renderEndScreen();
+        }
+
+        function renderEndScreen() {
+            const st = game.endState;
+            const isID = game.lang === 'id';
+            const content = isID ? st.id : st.en;
+            const p = PROFILES_DATA[game.profileKey];
+            const targetEF = p.expense * p.multiplier;
+            const pctEF = Math.round((game.efLiquid / targetEF) * 100);
+
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-end').classList.remove('hidden');
+
+            const pill = document.getElementById('end-status-pill');
+            const stamp = document.getElementById('end-stamp-box');
+            const gradeEl = document.getElementById('end-grade');
+
+            if (st.type === 'win') {
+                pill.textContent = isID ? `🏆 VICTORY • GRADE ${st.grade}` : `🏆 VICTORY • GRADE ${st.grade}`;
+                pill.className = "inline-block px-2.5 py-0.5 rounded-md bg-emerald-700 text-amber-200 text-[10px] font-black uppercase tracking-wider mb-1.5";
+                stamp.className = st.grade === 'A'
+                    ? "animate-stamp w-16 h-16 rounded-2xl border-4 border-emerald-700 bg-emerald-50 text-emerald-800 flex flex-col items-center justify-center shrink-0 select-none"
+                    : "animate-stamp w-16 h-16 rounded-2xl border-4 border-sky-700 bg-sky-50 text-sky-800 flex flex-col items-center justify-center shrink-0 select-none";
+            } else if (st.type === 'survived') {
+                pill.textContent = isID ? "🛡️ SURVIVED • GRADE C" : "🛡️ SURVIVED • GRADE C";
+                pill.className = "inline-block px-2.5 py-0.5 rounded-md bg-amber-400 text-zinc-900 text-[10px] font-black uppercase tracking-wider mb-1.5";
+                stamp.className = "animate-stamp w-16 h-16 rounded-2xl border-4 border-amber-600 bg-amber-50 text-amber-800 flex flex-col items-center justify-center shrink-0 select-none";
+            } else {
+                pill.textContent = isID ? "💀 GAME OVER • GRADE F" : "💀 GAME OVER • GRADE F";
+                pill.className = "inline-block px-2.5 py-0.5 rounded-md bg-rose-700 text-white text-[10px] font-black uppercase tracking-wider mb-1.5";
+                stamp.className = "animate-stamp w-16 h-16 rounded-2xl border-4 border-rose-700 bg-rose-50 text-rose-800 flex flex-col items-center justify-center shrink-0 select-none";
+            }
+
+            gradeEl.textContent = st.grade;
+            document.getElementById('end-title').textContent = content.title;
+            document.getElementById('end-reason').textContent = content.reason;
+            document.getElementById('end-sum-good').textContent = isID ? st.sumGood.id : st.sumGood.en;
+            document.getElementById('end-sum-imp').textContent = isID ? st.sumImp.id : st.sumImp.en;
+
+            // Pilar 1: Ringkasan Skor
+            document.getElementById('end-stat-ef').textContent = rp(game.efLiquid);
+            document.getElementById('end-stat-ef-pct').textContent = isID ? `${pctEF}% dari ${rp(targetEF)}` : `${pctEF}% of ${rp(targetEF)}`;
+            document.getElementById('end-stat-debt').textContent = rp(game.debt);
+            document.getElementById('end-stat-debt-note').textContent = game.debt === 0
+                ? (isID ? "Bebas Utang ✓" : "Debt Free ✓")
+                : (isID ? "Terlilit Utang ✗" : "In Debt ✗");
+            document.getElementById('end-stat-debt-note').className = `text-[10px] font-bold ${game.debt === 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+
+            document.getElementById('end-stat-mental').textContent = `${game.mental}%`;
+            document.getElementById('end-stat-happy').textContent = `${game.happiness}%`;
+            document.getElementById('end-stat-wisdom').textContent = `${game.wisdom}%`;
+
+            // Pilar 2: Evaluasi Kepatuhan Prinsip Keuangan (Dipisah Sukses vs Pelanggaran)
+            const goodList = document.getElementById('end-good-list');
+            const badList = document.getElementById('end-bad-list');
+            goodList.innerHTML = '';
+            badList.innerHTML = '';
+
+            const goodItems = game.auditLog.filter(a => a.isGood);
+            const badItems = game.auditLog.filter(a => !a.isGood);
+
+            // Tambahkan evaluasi otomatis berdasarkan metrik akhir
+            if (game.efLiquid >= targetEF) {
+                goodItems.unshift({
+                    month: TOTAL_MONTHS,
+                    idTitle: `Target ${p.multiplier}x Pengeluaran Wajib Tercapai`,
+                    enTitle: `${p.multiplier}x Mandatory Expense Target Reached`,
+                    idDesc: `Dana Darurat likuid terkumpul ${rp(game.efLiquid)} di instrumen aman.`,
+                    enDesc: `Liquid Emergency Fund reached ${rp(game.efLiquid)} in safe instruments.`
+                });
+            } else {
+                badItems.unshift({
+                    month: game.month,
+                    idTitle: `Target Dana Darurat Belum Penuh (${pctEF}%)`,
+                    enTitle: `Emergency Fund Target Incomplete (${pctEF}%)`,
+                    idDesc: `Masih kurang ${rp(Math.max(0, targetEF - game.efLiquid))} dari target ideal ${rp(targetEF)}.`,
+                    enDesc: `Short by ${rp(Math.max(0, targetEF - game.efLiquid))} from the ${rp(targetEF)} target.`
+                });
+            }
+
+            if (goodItems.length === 0) {
+                goodList.innerHTML = `<li class="text-zinc-500 italic">${isID ? 'Belum ada catatan keputusan yang sesuai prinsip.' : 'No principle-aligned decisions recorded yet.'}</li>`;
+            } else {
+                goodItems.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = "p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-300 text-emerald-950";
+                    li.innerHTML = `
+                        <div class="font-extrabold text-[11px] flex items-center justify-between">
+                            <span>✓ ${isID ? item.idTitle : item.enTitle}</span>
+                            <span class="font-mono-num text-[10px] text-emerald-700">${isID ? 'Bln' : 'Mo'} ${item.month}</span>
+                        </div>
+                        <p class="text-[11px] text-emerald-900/90 mt-0.5 leading-snug">${isID ? item.idDesc : item.enDesc}</p>
+                    `;
+                    goodList.appendChild(li);
+                });
+            }
+
+            if (badItems.length === 0) {
+                badList.innerHTML = `<li class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-emerald-800 font-semibold">${isID ? 'Nihil! Kamu tidak melakukan pelanggaran prinsip keuangan sama sekali.' : 'Zero! You committed zero financial principle violations.'}</li>`;
+            } else {
+                badItems.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = "p-2.5 rounded-xl bg-rose-50/90 border border-rose-300 text-rose-950";
+                    li.innerHTML = `
+                        <div class="font-extrabold text-[11px] flex items-center justify-between">
+                            <span>✗ ${isID ? item.idTitle : item.enTitle}</span>
+                            <span class="font-mono-num text-[10px] text-rose-700">${isID ? 'Bln' : 'Mo'} ${item.month}</span>
+                        </div>
+                        <p class="text-[11px] text-rose-900/90 mt-0.5 leading-snug">${isID ? item.idDesc : item.enDesc}</p>
+                    `;
+                    badList.appendChild(li);
+                });
+            }
+
+            // Pilar 3: Rekomendasi Nyata & Timeline Keputusan
+            const recBox = document.getElementById('end-recommendation-box');
+            let recTextID = "";
+            let recTextEN = "";
+
+            if (game.debt > 0) {
+                recTextID = `<strong>Prioritas Utama:</strong> Segera hentikan penggunaan Paylater berbunga tinggi dan alokasikan minimal 50% sisa gaji untuk melunasi utang sebelum menambah investasi berisiko.`;
+                recTextEN = `<strong>Top Priority:</strong> Stop high-interest Paylater usage immediately and allocate at least 50% of disposable income to clear debt before adding risky investments.`;
+            } else if (game.wisdom < 60) {
+                recTextID = `<strong>Saran Perbaikan:</strong> Pisahkan rekening <em>Dana Darurat</em> dengan <em>Pos Hiburan (Sinking Fund)</em>. Gunakan Pos Hiburan untuk konser/liburan agar Dana Darurat tidak tergerus kebutuhan konsumtif.`;
+                recTextEN = `<strong>Actionable Tip:</strong> Separate your <em>Emergency Fund</em> from your <em>Lifestyle Sinking Fund</em>. Fund concerts and trips from your Lifestyle Fund so emergencies stay protected.`;
+            } else if (game.happiness < 50) {
+                recTextID = `<strong>Saran Keseimbangan:</strong> Disiplin menabungmu sangat baik, tetapi jangan lupa menyisihkan 10–15% sisa gaji ke <em>Pos Hiburan</em> agar kualitas hidup tetap terjaga.`;
+                recTextEN = `<strong>Balance Tip:</strong> Your saving discipline is strong, but remember to set aside 10–15% of disposable income into your <em>Lifestyle Fund</em> to sustain quality of life.`;
+            } else {
+                recTextID = `<strong>Langkah Selanjutnya:</strong> Karena benteng Dana Darurat Likuidmu sudah kokoh dan seimbang, kamu kini siap memperbesar porsi investasi jangka panjang untuk pertumbuhan aset!`;
+                recTextEN = `<strong>Next Step:</strong> Since your Liquid Emergency Fund fortress is solid and balanced, you are ready to scale up long-term investments for wealth growth!`;
+            }
+            recBox.innerHTML = isID ? recTextID : recTextEN;
+
+            const timelineList = document.getElementById('end-timeline-list');
+            timelineList.innerHTML = '';
+            if (game.timelineLog.length === 0) {
+                timelineList.innerHTML = `<div class="text-zinc-500 italic py-1">${isID ? 'Tidak ada log bulanan.' : 'No monthly logs.'}</div>`;
+            } else {
+                game.timelineLog.forEach(entry => {
+                    const div = document.createElement('div');
+                    const dotColor = entry.status === 'good' ? 'bg-emerald-600' : (entry.status === 'bad' ? 'bg-rose-600' : 'bg-zinc-500');
+                    div.className = "flex items-start gap-2 py-1 border-b border-zinc-200/70 last:border-b-0";
+                    div.innerHTML = `
+                        <span class="w-2 h-2 rounded-full ${dotColor} mt-1.5 shrink-0"></span>
+                        <div class="text-zinc-800">
+                            <span class="font-mono-num font-extrabold text-zinc-900 mr-1">${isID ? 'Bln' : 'Mo'} ${entry.month}:</span>
+                            <span>${isID ? entry.idSummary : entry.enSummary}</span>
+                        </div>
+                    `;
+                    timelineList.appendChild(div);
+                });
+            }
+        }
+
+        function resetToMenu() {
+            playTone('click');
+            game.screen = 'intro';
+            document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-intro').classList.remove('hidden');
+        }
+
+        function openRulesModal() {
+            playTone('click');
+            document.getElementById('modal-rules').classList.remove('hidden');
+        }
+
+        function closeRulesModal() {
+            playTone('click');
+            document.getElementById('modal-rules').classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyLanguageUI();
+        });
+    </script>
+</body>
+</html>
